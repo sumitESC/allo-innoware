@@ -1,0 +1,65 @@
+<aside id="appSidebar" class="sidebar" aria-label="Primary Sidebar">
+  <div>
+    <div class="brand">
+      <span class="brand-icon"><svg class="ico-lg" width="24" height="24"><use href="#ico-logo"></use></svg></span>
+      <span>Allo Innoware</span>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Workspace navigation">
+      <button type="button" class="sidebar-link" data-nav="employee" onclick="AlloApp.navigate('employee')">
+        <svg class="ico"><use href="#ico-workbench"></use></svg>
+        <span>Workbench</span>
+      </button>
+      <button type="button" class="sidebar-link" data-nav="manager" onclick="AlloApp.navigate('manager')">
+        <svg class="ico"><use href="#ico-operations"></use></svg>
+        <span>Operations</span>
+      </button>
+      <button type="button" class="sidebar-link" data-nav="ai-assistant" onclick="AlloApp.navigate('ai-assistant')">
+        <svg class="ico"><use href="#ico-insights"></use></svg>
+        <span>Insights</span>
+      </button>
+      <button type="button" class="sidebar-link" data-nav="admin" onclick="AlloApp.navigate('admin')">
+        <svg class="ico"><use href="#ico-settings"></use></svg>
+        <span>Settings</span>
+      </button>
+      <button type="button" class="sidebar-link" data-nav="guide" onclick="AlloApp.navigate('guide')">
+        <svg class="ico"><use href="#ico-book"></use></svg>
+        <span>Guide</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="sidebar-footer">
+    <div id="navTestModePill" class="sidebar-meta hidden">
+      <span class="badge badge-warning">Test Mode</span>
+      <span class="mono" style="font-size:11px;">Safe</span>
+    </div>
+    <div class="sidebar-meta">
+      <span>Timezone</span>
+      <span id="navTimezoneBadge" class="mono">Asia/Kolkata</span>
+    </div>
+  </div>
+</aside>
+
+<nav class="mobile-bottom-dock" aria-label="Mobile navigation">
+  <button type="button" class="dock-btn" data-nav="employee" onclick="AlloApp.navigate('employee')" aria-label="Workbench">
+    <svg class="ico"><use href="#ico-workbench"></use></svg>
+    <span class="dock-label">Workbench</span>
+  </button>
+  <button type="button" class="dock-btn" data-nav="manager" onclick="AlloApp.navigate('manager')" aria-label="Operations">
+    <svg class="ico"><use href="#ico-operations"></use></svg>
+    <span class="dock-label">Operations</span>
+  </button>
+  <button type="button" class="dock-btn" data-nav="ai-assistant" onclick="AlloApp.navigate('ai-assistant')" aria-label="Insights">
+    <svg class="ico"><use href="#ico-insights"></use></svg>
+    <span class="dock-label">Insights</span>
+  </button>
+  <button type="button" class="dock-btn" data-nav="admin" onclick="AlloApp.navigate('admin')" aria-label="Settings">
+    <svg class="ico"><use href="#ico-settings"></use></svg>
+    <span class="dock-label">Settings</span>
+  </button>
+  <button type="button" class="dock-btn" data-nav="guide" onclick="AlloApp.navigate('guide')" aria-label="Guide">
+    <svg class="ico"><use href="#ico-book"></use></svg>
+    <span class="dock-label">Guide</span>
+  </button>
+</nav>

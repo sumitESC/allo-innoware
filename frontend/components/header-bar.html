@@ -1,0 +1,72 @@
+<header class="header-bar">
+  <div class="header-left">
+    <h1 id="headerPageTitle" class="page-heading">Allo Innoware Operations</h1>
+  </div>
+
+  <div class="header-right">
+    <div class="header-search">
+      <input id="globalSearchInput" type="search" placeholder="Search tasks, cycles, users..." oninput="AlloApp.handleGlobalSearch(this.value)" />
+      <svg class="ico ico-sm search-ico"><use href="#ico-search"></use></svg>
+    </div>
+
+    <button type="button" id="btnMobileSearchToggle" class="icon-btn mobile-search-btn" aria-label="Toggle search" onclick="AlloApp.toggleMobileSearch()">
+      <svg class="ico"><use href="#ico-search"></use></svg>
+    </button>
+
+    <div class="profile-wrap">
+      <button type="button" id="btnNotifications" class="icon-btn" aria-label="Operational alerts" onclick="AlloApp.toggleNotifications()">
+        <svg class="ico"><use href="#ico-bell"></use></svg>
+        <span id="bellUnreadDot" class="bell-dot hidden"></span>
+      </button>
+      <div id="notificationsPopover" class="popover hidden" role="dialog" aria-label="Operational Alerts">
+        <div class="popover-title">
+          <span>Attention Needed</span>
+          <span id="notifCountBadge" class="badge badge-orange">0</span>
+        </div>
+        <div id="notificationsList">
+          <div class="field-hint">No overdue items or pending alerts.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-wrap">
+      <button type="button" id="btnProfileMenu" class="profile-btn" onclick="AlloApp.toggleProfileMenu()">
+        <span id="navUserAvatar" class="avatar-circle">--</span>
+        <span class="profile-text">
+          <span id="navUserName" class="profile-name">Verifying...</span>
+          <span id="navUserRole" class="profile-role">Checking</span>
+        </span>
+        <svg class="ico ico-sm profile-chevron" style="color:var(--text-secondary);"><use href="#ico-chevron-down"></use></svg>
+      </button>
+      <div id="profilePopover" class="popover hidden" role="dialog" aria-label="Account Profile">
+        <div class="popover-title">
+          <span>Account</span>
+          <span id="profileVerifiedBadge" class="badge">Session</span>
+        </div>
+        <div id="profileEmailLabel" class="mono" style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;word-break:break-all;"></div>
+        <div id="previewRoleSwitcherWrap" class="hidden" style="border-top:1px solid var(--border-hairline);padding-top:10px;margin-top:8px;">
+          <div class="field-hint" style="margin-bottom:6px;">Switch Test Session User</div>
+          <div id="previewRoleUsersList"></div>
+        </div>
+        <div style="border-top:1px solid var(--border-hairline);padding-top:10px;margin-top:8px;display:flex;flex-direction:column;gap:4px;">
+          <button type="button" class="popover-item popover-ico-item" onclick="AlloApp.openAuthModal()">
+            <svg class="ico ico-sm"><use href="#ico-log-in"></use></svg>
+            <span>Sign In with Supabase</span>
+          </button>
+          <button id="btnSignOutMenu" type="button" class="popover-item popover-ico-item hidden" onclick="AlloApp.signOut()">
+            <svg class="ico ico-sm"><use href="#ico-log-out"></use></svg>
+            <span>Sign Out</span>
+          </button>
+          <button type="button" class="popover-item popover-ico-item" onclick="AlloApp.navigate('admin')">
+            <svg class="ico ico-sm"><use href="#ico-settings"></use></svg>
+            <span>Settings &amp; Rules</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="mobileSearchDrawer" class="mobile-search-bar hidden">
+  <input id="mobileSearchInput" class="input" type="search" placeholder="Search tasks, cycles, employees..." oninput="AlloApp.handleGlobalSearch(this.value)" />
+</div>

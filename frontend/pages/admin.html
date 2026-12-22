@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Settings &amp; Rules — Allo Innoware</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <?!= include('style_global') ?>
+  <?!= include('style_dashboard') ?>
+</head>
+<body data-page="admin">
+  <?!= include('comp_icons') ?>
+  <script>window.ALLO_BOOT_CONFIG = <?!= BOOT_CONFIG_JSON ?>;</script>
+  <div class="app-shell">
+    <?!= include('comp_navigation') ?>
+    <div class="main-col">
+      <?!= include('comp_header_bar') ?>
+
+      <main class="content-wrap">
+        <?!= include('comp_notification_panel') ?>
+
+        <div class="subtabs" role="tablist">
+          <button type="button" class="subtab active" onclick="AdminConsoleView.switchTab('tasks', this)"><svg class="ico ico-sm"><use href="#ico-clipboard"></use></svg><span>Task Rules</span></button>
+          <button type="button" class="subtab" onclick="AdminConsoleView.switchTab('users', this)"><svg class="ico ico-sm"><use href="#ico-users"></use></svg><span>Team &amp; Roles</span></button>
+          <button type="button" class="subtab" onclick="AdminConsoleView.switchTab('sla', this)"><svg class="ico ico-sm"><use href="#ico-calendar"></use></svg><span>SLA &amp; Holidays</span></button>
+          <button type="button" class="subtab" onclick="AdminConsoleView.switchTab('health', this)"><svg class="ico ico-sm"><use href="#ico-activity"></use></svg><span>Health &amp; Backups</span></button>
+        </div>
+
+        <section data-admin-tab="tasks">
+          <div class="settings-split">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Recurring Task Rules</h2>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="AdminConsoleView.resetTaskForm()">
+                  <svg class="ico ico-sm"><use href="#ico-plus"></use></svg>
+                  <span>New Task</span>
+                </button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Task</th>
+                      <th>Assignee</th>
+                      <th>Frequency</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminTasksBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h2 id="taskFormTitle" class="card-title">Add Task Rule</h2></div>
+              <div class="card-body">
+                <form onsubmit="AdminConsoleView.saveTaskForm(event)">
+                  <input id="taskFormId" type="hidden" />
+                  <div class="field-group">
+                    <label class="field-label" for="taskFormName">Task Name *</label>
+                    <input id="taskFormName" class="input" type="text" placeholder="e.g. Weekly Audit" required />
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="taskFormEmail">Assigned Employee Email *</label>
+                    <input id="taskFormEmail" class="input" type="email" placeholder="Enter employee email" required />
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="taskFormMode">Recurrence Mode</label>
+                      <select id="taskFormMode" class="select">
+                        <option value="COMPLETION_BASED">Completion Based</option>
+                        <option value="WORKING_DAY">Working Day</option>
+                      </select>
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="taskFormFreq">Frequency (Days)</label>
+                      <input id="taskFormFreq" class="input mono" type="number" min="1" max="365" value="7" required />
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="taskFormProof">Required Proof</label>
+                      <select id="taskFormProof" class="select">
+                        <option value="TICKET_ID">Ticket ID</option>
+                        <option value="WHATSAPP_CONFIRMATION">WhatsApp Confirmation</option>
+                      </select>
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="taskFormDueTime">Due Time (IST)</label>
+                      <input id="taskFormDueTime" class="input mono" type="text" value="17:00" required />
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="taskFormMgrEmail">Manager Email</label>
+                      <input id="taskFormMgrEmail" class="input" type="email" placeholder="Enter manager email" required />
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="taskFormActive">Status</label>
+                      <select id="taskFormActive" class="select">
+                        <option value="TRUE">Active</option>
+                        <option value="FALSE">Inactive</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button id="btnSaveTaskRule" type="submit" class="btn btn-primary" style="width:100%;">
+                    <svg class="ico ico-sm"><use href="#ico-check-circle"></use></svg>
+                    <span>Save Versioned Rule</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section data-admin-tab="users" class="hidden">
+          <div class="settings-split">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Team Directory</h2>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="AdminConsoleView.resetUserForm()">
+                  <svg class="ico ico-sm"><use href="#ico-plus"></use></svg>
+                  <span>New Member</span>
+                </button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminUsersBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h2 id="userFormTitle" class="card-title">Add Team Member</h2></div>
+              <div class="card-body">
+                <form onsubmit="AdminConsoleView.saveUserForm(event)">
+                  <input id="userFormId" type="hidden" />
+                  <div class="field-group">
+                    <label class="field-label" for="userFormName">Full Name *</label>
+                    <input id="userFormName" class="input" type="text" required />
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="userFormEmail">Email *</label>
+                    <input id="userFormEmail" class="input" type="email" required />
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="userFormRole">Role</label>
+                      <select id="userFormRole" class="select">
+                        <option value="EMPLOYEE">Employee</option>
+                        <option value="MANAGER">Manager</option>
+                        <option value="LEADERSHIP">Leadership</option>
+                        <option value="ADMIN">Admin</option>
+                      </select>
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="userFormActive">Status</label>
+                      <select id="userFormActive" class="select">
+                        <option value="TRUE">Active</option>
+                        <option value="FALSE">Inactive</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="userFormMgrEmail">Manager Email</label>
+                    <input id="userFormMgrEmail" class="input" type="email" placeholder="Enter manager email" />
+                  </div>
+                  <button id="btnSaveUser" type="submit" class="btn btn-primary" style="width:100%;">
+                    <svg class="ico ico-sm"><use href="#ico-check-circle"></use></svg>
+                    <span>Save Member</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section data-admin-tab="sla" class="hidden">
+          <div class="settings-split">
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Holiday Calendar</h2></div>
+              <div class="card-body">
+                <form onsubmit="AdminConsoleView.saveHolidayForm(event)" style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+                  <input id="holidayDate" class="input mono" type="date" style="width:170px;" required />
+                  <input id="holidayName" class="input" type="text" placeholder="Holiday name..." style="flex:1;min-width:160px;" required />
+                  <button id="btnSaveHoliday" type="submit" class="btn btn-primary">
+                    <svg class="ico ico-sm"><use href="#ico-plus"></use></svg>
+                    <span>Add Holiday</span>
+                  </button>
+                </form>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Holiday Name</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminHolidaysBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">SLA &amp; Email Routing</h2></div>
+              <div class="card-body">
+                <form onsubmit="AdminConsoleView.saveSettings(event)">
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="cfgDueTime">Default Due Time</label>
+                      <input id="cfgDueTime" class="input mono" type="text" required />
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="cfgWorkingDays">Working Days</label>
+                      <input id="cfgWorkingDays" class="input mono" type="text" required />
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="cfgAlertDelay">Manager Alert (+min)</label>
+                      <input id="cfgAlertDelay" class="input mono" type="number" required />
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="cfgAckSla">Ack SLA (+min)</label>
+                      <input id="cfgAckSla" class="input mono" type="number" required />
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="cfgTestMode">Test Mode Isolation</label>
+                    <select id="cfgTestMode" class="select">
+                      <option value="true">Enabled (Emails route to Test Email)</option>
+                      <option value="false">Disabled (Production emails)</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="cfgTestEmail">Test Email</label>
+                    <input id="cfgTestEmail" class="input mono" type="email" required />
+                  </div>
+                  <button id="btnSaveSettings" type="submit" class="btn btn-primary" style="width:100%;margin-bottom:10px;">
+                    <svg class="ico ico-sm"><use href="#ico-check-circle"></use></svg>
+                    <span>Save Settings</span>
+                  </button>
+                </form>
+                <div class="btn-equal-row">
+                  <button type="button" class="btn btn-secondary" onclick="AdminConsoleView.runSchedulerNow(this)"><svg class="ico ico-sm"><use href="#ico-activity"></use></svg><span>Run Scheduler</span></button>
+                  <button type="button" class="btn btn-secondary" onclick="AdminConsoleView.sendDigest(this)"><svg class="ico ico-sm"><use href="#ico-mail"></use></svg><span>Send Digest</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section data-admin-tab="health" class="hidden">
+          <div id="providerCardsGrid" class="kpi-row-3"></div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">System Health &amp; Observability</h2>
+                <div id="observabilityStrip" class="field-hint mono">Checking observability counters...</div>
+              </div>
+              <div class="btn-equal-inline">
+                <span id="healthScoreBadge" class="badge">Checking...</span>
+                <button type="button" id="btnFullAutoSetup" class="btn btn-primary btn-sm" onclick="AdminConsoleView.runFullAutoSetup(this)"><svg class="ico ico-xs"><use href="#ico-activity"></use></svg><span>Auto-Setup All</span></button>
+                <button type="button" id="btnSeedDemoData" class="btn btn-secondary btn-sm" onclick="AdminConsoleView.seedDemoData(this)"><svg class="ico ico-xs"><use href="#ico-plus"></use></svg><span>Seed Demo Data</span></button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="AdminConsoleView.createBackup(this)"><svg class="ico ico-xs"><use href="#ico-database"></use></svg><span>Create Backup</span></button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="AdminConsoleView.refreshAll()"><svg class="ico ico-xs"><use href="#ico-refresh"></use></svg><span>Refresh</span></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="healthChecksGrid" class="health-grid"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header"><h2 class="card-title">Backup &amp; Disaster Recovery History</h2></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Backup ID</th>
+                    <th>Created</th>
+                    <th>Integrity</th>
+                    <th>Restore Tested</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminBackupsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header"><h2 class="card-title">Notification Outbox</h2></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Event Key</th>
+                    <th>Recipient</th>
+                    <th>Created</th>
+                    <th>Status</th>
+                    <th>Retries</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminOutboxBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="settings-split" style="margin-bottom:18px;">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Tester Devices &amp; Supabase Telemetry</h2>
+                  <div id="supabaseTelemetryHint" class="field-hint mono">Checking Supabase telemetry status...</div>
+                </div>
+                <span id="supabaseTelemetryBadge" class="badge">Checking</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Device</th>
+                      <th>OS / Browser</th>
+                      <th>Viewport</th>
+                      <th>Last User</th>
+                      <th>Last Seen</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminDevicesBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Recent Tester Activity</h2></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Action</th>
+                      <th>Page</th>
+                      <th>User</th>
+                      <th>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminActivityBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-split">
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">System Events</h2></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Event</th>
+                      <th>Cycle</th>
+                      <th>Time</th>
+                      <th>Actor</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminEventsBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Scheduler Execution Log</h2></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Execution ID</th>
+                      <th>Started</th>
+                      <th>Status</th>
+                      <th>Duration</th>
+                      <th>Summary</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminExecutionBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <?!= include('comp_footer') ?>
+    </div>
+  </div>
+  <?!= include('comp_auth_modal') ?>
+  <?!= include('comp_chatbot_widget') ?>
+
+  <?!= include('script_ui_state') ?>
+  <?!= include('script_api_client') ?>
+  <?!= include('script_app') ?>
+  <?!= include('script_assistant_widget') ?>
+  <?!= include('script_admin') ?>
+  <script>document.addEventListener("DOMContentLoaded", function () { document.getElementById("headerPageTitle").textContent = "Settings & Rules"; AdminConsoleView.init(); });</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Insights &amp; Reports — Allo Innoware</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <?!= include('style_global') ?>
+  <?!= include('style_dashboard') ?>
+</head>
+<body data-page="ai-assistant">
+  <?!= include('comp_icons') ?>
+  <script>window.ALLO_BOOT_CONFIG = <?!= BOOT_CONFIG_JSON ?>;</script>
+  <div class="app-shell">
+    <?!= include('comp_navigation') ?>
+    <div class="main-col">
+      <?!= include('comp_header_bar') ?>
+
+      <main class="content-wrap">
+        <?!= include('comp_notification_panel') ?>
+
+        <section class="insights-grid">
+          <aside class="card">
+            <div class="card-body">
+              <div class="sidebar-section-label">Quick Questions</div>
+              <button type="button" class="quick-prompt-btn" onclick="AIAssistantView.askQuestion('Which tasks are overdue today?', this)">
+                <span>Overdue tasks today</span>
+                <svg class="ico ico-sm"><use href="#ico-arrow-right"></use></svg>
+              </button>
+              <button type="button" class="quick-prompt-btn" onclick="AIAssistantView.askQuestion('Summarize the last 7 days of operations.', this)">
+                <span>Last 7 days summary</span>
+                <svg class="ico ico-sm"><use href="#ico-arrow-right"></use></svg>
+              </button>
+              <button type="button" class="quick-prompt-btn" onclick="AIAssistantView.askQuestion('Which tasks have repeated delays?', this)">
+                <span>Repeated delay risks</span>
+                <svg class="ico ico-sm"><use href="#ico-arrow-right"></use></svg>
+              </button>
+              <button type="button" class="quick-prompt-btn" onclick="AIAssistantView.askQuestion('Which manager reviews are pending?', this)">
+                <span>Pending reviews</span>
+                <svg class="ico ico-sm"><use href="#ico-arrow-right"></use></svg>
+              </button>
+
+              <div class="sidebar-section-label" style="margin-top:16px;">Generate Reports</div>
+              <div class="btn-equal-row" style="grid-template-columns:1fr;gap:10px;margin-bottom:16px;">
+                <button type="button" class="btn btn-primary" style="width:100%;" onclick="AIAssistantView.generateReport('DAILY', this)">
+                  <svg class="ico ico-sm"><use href="#ico-file-text"></use></svg>
+                  <span>Daily Summary</span>
+                </button>
+                <button type="button" class="btn btn-secondary" style="width:100%;" onclick="AIAssistantView.generateReport('WEEKLY', this)">
+                  <svg class="ico ico-sm"><use href="#ico-operations"></use></svg>
+                  <span>Weekly Analysis</span>
+                </button>
+              </div>
+
+              <div class="sidebar-section-label">Saved Reports</div>
+              <div id="recentAIReportsList"><div class="field-hint">Loading reports...</div></div>
+            </div>
+          </aside>
+
+          <div class="card chat-card">
+            <div class="card-header">
+              <h2 class="card-title">Operational Insights</h2>
+              <span class="badge"><svg class="ico ico-xs"><use href="#ico-shield"></use></svg><span>Read-Only Summary</span></span>
+            </div>
+            <div id="aiMessageStream" class="chat-stream">
+              <div class="msg-assistant">
+                <h4>Ready</h4>
+                <p style="margin:0;">Ask a question about current task cycles, overdue items, or team bottlenecks, or generate a Daily or Weekly report from the left panel.</p>
+              </div>
+            </div>
+            <form class="composer-row" onsubmit="event.preventDefault(); AIAssistantView.askQuestion(null, document.getElementById('btnAskAI'));">
+              <input id="aiQuestionInput" class="input" type="text" placeholder="Ask about overdue tasks, cycle delays, or weekly performance..." required minlength="2" maxlength="1000" />
+              <button id="btnAskAI" type="submit" class="btn btn-primary">
+                <svg class="ico ico-sm"><use href="#ico-send"></use></svg>
+                <span>Ask</span>
+              </button>
+            </form>
+          </div>
+        </section>
+      </main>
+      <?!= include('comp_footer') ?>
+    </div>
+  </div>
+  <?!= include('comp_auth_modal') ?>
+  <?!= include('comp_chatbot_widget') ?>
+
+  <?!= include('script_ui_state') ?>
+  <?!= include('script_api_client') ?>
+  <?!= include('script_app') ?>
+  <?!= include('script_assistant_widget') ?>
+  <?!= include('script_ai_assistant') ?>
+  <script>document.addEventListener("DOMContentLoaded", function () { document.getElementById("headerPageTitle").textContent = "Insights & Reports"; AIAssistantView.init(); });</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Workbench — Allo Innoware</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <?!= include('style_global') ?>
+  <?!= include('style_employee') ?>
+</head>
+<body data-page="employee">
+  <?!= include('comp_icons') ?>
+  <script>window.ALLO_BOOT_CONFIG = <?!= BOOT_CONFIG_JSON ?>;</script>
+  <?!= include('comp_task_card') ?>
+  <div class="app-shell">
+    <?!= include('comp_navigation') ?>
+    <div class="main-col">
+      <?!= include('comp_header_bar') ?>
+
+      <main class="content-wrap">
+        <?!= include('comp_notification_panel') ?>
+
+        <section class="kpi-row-3" aria-label="Task summary">
+          <div class="kpi-card highlight">
+            <div class="kpi-top">
+              <span class="kpi-label">Open Tasks</span>
+              <span class="kpi-icon-box"><svg class="ico"><use href="#ico-clipboard"></use></svg></span>
+            </div>
+            <div class="kpi-bottom">
+              <span id="kpiOpenCount" class="kpi-value">0</span>
+              <span id="activeTaskCountLabel" class="kpi-sub">Active cycles</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Overdue</span>
+              <span class="kpi-icon-box"><svg class="ico"><use href="#ico-clock"></use></svg></span>
+            </div>
+            <div class="kpi-bottom">
+              <span id="kpiOverdueCount" class="kpi-value" style="color:var(--status-danger);">0</span>
+              <span class="kpi-sub">Needs attention</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Completed</span>
+              <span class="kpi-icon-box"><svg class="ico"><use href="#ico-check-circle"></use></svg></span>
+            </div>
+            <div class="kpi-bottom">
+              <span id="kpiCompletedCount" class="kpi-value" style="color:var(--status-success);">0</span>
+              <span class="kpi-sub">Verified history</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="workbench-grid">
+          <div id="employeeTaskList" class="task-list">
+            <div class="card empty-state">Loading assigned tasks...</div>
+          </div>
+
+          <aside class="card submission-panel" aria-label="Task Action Panel">
+            <div class="card-header">
+              <div class="panel-tabs">
+                <button type="button" class="btn btn-secondary btn-sm active" data-wb-tab="COMPLETE" onclick="EmployeeWorkbench.switchPanelTab('COMPLETE', this)">
+                  <svg class="ico ico-xs"><use href="#ico-check-circle"></use></svg>
+                  <span>Complete</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-wb-tab="EXCEPTION" onclick="EmployeeWorkbench.switchPanelTab('EXCEPTION', this)">
+                  <svg class="ico ico-xs"><use href="#ico-flag"></use></svg>
+                  <span>Exception</span>
+                </button>
+              </div>
+              <div id="subStatusWrap"></div>
+            </div>
+            <div class="card-body">
+              <div id="submissionEmpty" class="empty-state">Select a task to complete or raise an exception.</div>
+
+              <div id="submissionPanelBody" class="hidden">
+                <div style="margin-bottom:14px;">
+                  <h3 id="subTaskTitle" style="margin:0 0 8px;font-size:16px;"></h3>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span id="subCycleId" class="badge badge-orange mono"></span>
+                    <span id="subDueAt" class="mono" style="font-size:12px;color:var(--text-secondary);"></span>
+                  </div>
+                </div>
+
+                <form id="submissionForm" onsubmit="EmployeeWorkbench.handleSubmit(event)">
+                  <div class="proof-callout">
+                    <strong id="subProofTitle">Required Proof</strong>
+                    <span id="subProofDesc"></span>
+                  </div>
+
+                  <div id="ticketInputGroup" class="field-group">
+                    <label class="field-label" for="inputTicketId"><svg class="ico ico-xs"><use href="#ico-ticket"></use></svg><span>Ticket ID *</span></label>
+                    <input id="inputTicketId" class="input mono" type="text" placeholder="e.g. TKT-9482" minlength="3" maxlength="64" />
+                  </div>
+
+                  <div id="whatsappInputGroup" class="field-group hidden">
+                    <label class="checkbox-row" for="inputWhatsAppConfirm">
+                      <input id="inputWhatsAppConfirm" type="checkbox" />
+                      <span>I confirm today's update was shared in the Allo Innoware WhatsApp group.</span>
+                    </label>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="inputProofLink"><svg class="ico ico-xs"><use href="#ico-link"></use></svg><span>Proof URL (optional)</span></label>
+                    <input id="inputProofLink" class="input mono" type="url" placeholder="https://..." maxlength="512" />
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="inputEvidenceFile"><svg class="ico ico-xs"><use href="#ico-paperclip"></use></svg><span>Attach Evidence File (PNG/JPG/PDF, max 5MB)</span></label>
+                    <input id="inputEvidenceFile" class="input" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.csv" />
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="inputEmployeeNote">Note (optional)</label>
+                    <textarea id="inputEmployeeNote" class="textarea" placeholder="Add context or remarks..." maxlength="1000"></textarea>
+                  </div>
+
+                  <button id="btnSubmitCompletion" type="submit" class="btn btn-primary" style="width:100%;">
+                    <svg class="ico ico-sm"><use href="#ico-check-circle"></use></svg>
+                    <span>Submit Completion</span>
+                  </button>
+                </form>
+
+                <form id="exceptionForm" class="hidden" onsubmit="EmployeeWorkbench.handleExceptionSubmit(event)">
+                  <div class="field-group">
+                    <label class="field-label" for="excTypeSelect">Request Type</label>
+                    <select id="excTypeSelect" class="select" onchange="EmployeeWorkbench.onExceptionTypeChange()">
+                      <option value="BLOCKED">Report Blocker</option>
+                      <option value="EXTENSION_REQUESTED">Request Deadline Extension</option>
+                      <option value="REASSIGNMENT_REQUESTED">Request Reassignment</option>
+                    </select>
+                  </div>
+
+                  <div id="excExtensionDateGroup" class="field-group hidden">
+                    <label class="field-label" for="excRequestedDue">Requested New Deadline (IST)</label>
+                    <input id="excRequestedDue" class="input mono" type="datetime-local" />
+                  </div>
+
+                  <div id="excReassignGroup" class="field-group hidden">
+                    <label class="field-label" for="excTargetEmail">Suggested Assignee Email (optional)</label>
+                    <input id="excTargetEmail" class="input" type="email" placeholder="Enter active user email" />
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="excReason">Reason *</label>
+                    <textarea id="excReason" class="textarea" placeholder="Explain the blocker or deadline reason..." required minlength="5" maxlength="1000"></textarea>
+                  </div>
+
+                  <button id="btnSubmitException" type="submit" class="btn btn-primary" style="width:100%;">
+                    <svg class="ico ico-sm"><use href="#ico-send"></use></svg>
+                    <span>Submit Request for Approval</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Completions</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Cycle ID</th>
+                  <th>Task</th>
+                  <th>Proof</th>
+                  <th>Completed At</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="employeeHistoryBody">
+                <tr><td colspan="5" class="empty-state">Loading history...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+      <?!= include('comp_footer') ?>
+    </div>
+  </div>
+  <?!= include('comp_auth_modal') ?>
+  <?!= include('comp_chatbot_widget') ?>
+
+  <?!= include('script_ui_state') ?>
+  <?!= include('script_api_client') ?>
+  <?!= include('script_app') ?>
+  <?!= include('script_assistant_widget') ?>
+  <?!= include('script_employee') ?>
+  <script>document.addEventListener("DOMContentLoaded", function () { document.getElementById("headerPageTitle").textContent = "Workbench"; EmployeeWorkbench.init(); });</script>
+</body>
+</html>

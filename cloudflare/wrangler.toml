@@ -1,0 +1,62 @@
+name = "allo-ai-gateway"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+
+[vars]
+APP_ENV = "production"
+GROQ_MODEL = "openai/gpt-oss-20b"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+HUGGINGFACE_ENABLED = "true"
+HUGGINGFACE_BASE_URL = "https://huggingface.co/spaces/kingsumit/allo-ai-gateway"
+HUGGINGFACE_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
+RATE_LIMIT_MAX_PER_MIN = "60"
+OP_RATE_LIMIT_PER_MIN = "30"
+MAX_CONCURRENT_REQUESTS = "8"
+REQUEST_MAX_BYTES = "65536"
+TIMESTAMP_SKEW_SECONDS = "300"
+
+[env.development]
+name = "allo-ai-gateway-dev"
+[env.development.vars]
+APP_ENV = "development"
+GROQ_MODEL = "openai/gpt-oss-20b"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+HUGGINGFACE_ENABLED = "true"
+HUGGINGFACE_BASE_URL = "https://huggingface.co/spaces/kingsumit/allo-ai-gateway"
+HUGGINGFACE_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
+RATE_LIMIT_MAX_PER_MIN = "60"
+OP_RATE_LIMIT_PER_MIN = "30"
+MAX_CONCURRENT_REQUESTS = "8"
+REQUEST_MAX_BYTES = "65536"
+TIMESTAMP_SKEW_SECONDS = "300"
+
+[env.production]
+name = "allo-ai-gateway"
+[env.production.vars]
+APP_ENV = "production"
+GROQ_MODEL = "openai/gpt-oss-20b"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+HUGGINGFACE_ENABLED = "true"
+HUGGINGFACE_BASE_URL = "https://huggingface.co/spaces/kingsumit/allo-ai-gateway"
+HUGGINGFACE_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
+RATE_LIMIT_MAX_PER_MIN = "60"
+OP_RATE_LIMIT_PER_MIN = "30"
+MAX_CONCURRENT_REQUESTS = "8"
+REQUEST_MAX_BYTES = "65536"
+TIMESTAMP_SKEW_SECONDS = "300"
+
+[[durable_objects.bindings]]
+name = "GATEWAY_GUARD"
+class_name = "GatewayGuardDO"
+
+[[env.development.durable_objects.bindings]]
+name = "GATEWAY_GUARD"
+class_name = "GatewayGuardDO"
+
+[[env.production.durable_objects.bindings]]
+name = "GATEWAY_GUARD"
+class_name = "GatewayGuardDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GatewayGuardDO"]

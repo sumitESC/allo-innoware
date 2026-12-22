@@ -1,0 +1,14 @@
+{
+  "name": "allo-ai-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cloudflare Workers Secure AI Gateway for Allo Innoware Operations Platform",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node tests/gateway.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.2"
+  }
+}

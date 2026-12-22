@@ -1,0 +1,65 @@
+<div id="authModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+  <div class="modal-panel card">
+    <div class="card-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg class="ico" style="color:var(--accent-primary);"><use href="#ico-lock"></use></svg>
+        <h2 id="authModalTitle" class="card-title">Supabase Account Sign In</h2>
+      </div>
+      <button type="button" class="icon-btn" aria-label="Close sign in" onclick="AlloApp.closeAuthModal()">
+        <svg class="ico ico-sm"><use href="#ico-x"></use></svg>
+      </button>
+    </div>
+
+    <div class="card-body">
+      <div id="authUnauthorizedPopup" class="unauth-popup hidden" role="alert">
+        <div class="unauth-popup-head">
+          <svg class="ico" style="color:var(--status-danger);"><use href="#ico-alert"></use></svg>
+          <strong>Unauthorized User — Login Not Allowed</strong>
+        </div>
+        <p id="authUnauthorizedMsg" class="unauth-popup-text">
+          Unauthorized users are not allowed to log in. Only active accounts registered in Settings &rarr; Team &amp; Roles may sign in.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="AlloApp.dismissUnauthorizedPopup()">Try Another Account</button>
+          <button id="btnContinueDemoAfterDeny" type="button" class="btn btn-primary btn-sm hidden" onclick="AlloApp.useDemoWithoutLogin()">Use Without Login (Interviewer)</button>
+        </div>
+      </div>
+
+      <div id="authModalAlert" class="notice-banner info hidden" style="margin-bottom:14px;">
+        <span id="authModalAlertText"></span>
+      </div>
+
+      <form id="authLoginForm" onsubmit="AlloApp.submitSupabaseAuth(event)">
+        <div class="field-group">
+          <label class="field-label" for="authEmailInput">Email *</label>
+          <input id="authEmailInput" class="input" type="email" autocomplete="email" placeholder="Enter your registered email" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="authPasswordInput">Password *</label>
+          <input id="authPasswordInput" class="input" type="password" autocomplete="current-password" minlength="6" placeholder="Minimum 6 characters" required />
+        </div>
+
+        <div class="btn-equal-row" style="margin-bottom:12px;">
+          <button id="btnAuthPrimarySubmit" type="submit" class="btn btn-primary">Sign In</button>
+          <button id="btnAuthModeToggle" type="button" class="btn btn-secondary" onclick="AlloApp.toggleAuthMode()">Create Account</button>
+        </div>
+      </form>
+
+      <div style="border-top:1px solid var(--border-hairline);padding-top:12px;">
+        <button id="btnGoogleOAuth" type="button" class="btn btn-secondary" style="width:100%;" onclick="AlloApp.startSupabaseGoogleLogin()">
+          <svg class="ico ico-sm"><use href="#ico-shield"></use></svg>
+          <span>Continue with Google (Supabase OAuth)</span>
+        </button>
+        <div id="authDemoQuickWrap" class="hidden" style="margin-top:10px;">
+          <button type="button" class="btn btn-secondary" style="width:100%;" onclick="AlloApp.useDemoWithoutLogin()">
+            <svg class="ico ico-sm"><use href="#ico-users"></use></svg>
+            <span>Continue Without Login (Interviewer Mode)</span>
+          </button>
+        </div>
+        <div id="authGoogleStatusNote" class="field-hint" style="margin-top:8px;">
+          Checking authentication options...
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

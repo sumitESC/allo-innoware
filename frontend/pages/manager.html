@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Operations — Allo Innoware</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <?!= include('style_global') ?>
+  <?!= include('style_manager') ?>
+</head>
+<body data-page="manager">
+  <?!= include('comp_icons') ?>
+  <script>window.ALLO_BOOT_CONFIG = <?!= BOOT_CONFIG_JSON ?>;</script>
+  <div class="app-shell">
+    <?!= include('comp_navigation') ?>
+    <div class="main-col">
+      <?!= include('comp_header_bar') ?>
+
+      <main class="content-wrap">
+        <?!= include('comp_notification_panel') ?>
+
+        <section class="ops-top-grid">
+          <div class="ops-left-stack">
+            <div class="kpi-row-3" style="margin-bottom:0;">
+              <div class="kpi-card highlight">
+                <div class="kpi-top">
+                  <span class="kpi-label">Total Cycles</span>
+                  <span class="kpi-icon-box"><svg class="ico"><use href="#ico-clipboard"></use></svg></span>
+                </div>
+                <div class="kpi-bottom">
+                  <span id="mgrTotalCycles" class="kpi-value">0</span>
+                  <span class="kpi-sub">Tracked cycles</span>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-top">
+                  <span class="kpi-label">Overdue</span>
+                  <span class="kpi-icon-box"><svg class="ico"><use href="#ico-alert"></use></svg></span>
+                </div>
+                <div class="kpi-bottom">
+                  <span id="mgrOverdue" class="kpi-value" style="color:var(--status-danger);">0</span>
+                  <span class="kpi-sub">Past deadline</span>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-top">
+                  <span class="kpi-label">Needs Review</span>
+                  <span class="kpi-icon-box"><svg class="ico"><use href="#ico-clock"></use></svg></span>
+                </div>
+                <div class="kpi-bottom">
+                  <span id="mgrAckPending" class="kpi-value" style="color:var(--status-warning);">0</span>
+                  <span id="mgrEscalatedSub" class="kpi-sub">0 escalated</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Team Completion Progress</h2>
+                <div class="analytics-chips">
+                  <span class="metric-chip"><svg class="ico ico-xs"><use href="#ico-check-circle"></use></svg>On-Time <strong id="anOnTimeRate" class="mono">0%</strong></span>
+                  <span class="metric-chip"><svg class="ico ico-xs"><use href="#ico-clock"></use></svg>Avg Delay <strong id="anAvgDelay" class="mono">0m</strong></span>
+                  <span class="metric-chip"><svg class="ico ico-xs"><use href="#ico-eye"></use></svg>Avg Ack <strong id="anAvgAck" class="mono">0m</strong></span>
+                  <span class="metric-chip"><svg class="ico ico-xs"><use href="#ico-flag"></use></svg>Blocked <strong id="anBlockedFreq" class="mono">0%</strong></span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="mgrEmployeePerfGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card gauge-card">
+            <div class="card-header">
+              <h2 class="card-title">Cycle Completion</h2>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="AlloApp.navigate('ai-assistant')">
+                <svg class="ico ico-xs"><use href="#ico-file-text"></use></svg>
+                <span>Reports</span>
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="gauge-wrap">
+                <svg class="gauge-svg" viewBox="0 0 200 110" aria-hidden="true">
+                  <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#f5e6d8" stroke-width="16" stroke-linecap="round"></path>
+                  <path id="gaugeProgressArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#ff6b00" stroke-width="16" stroke-linecap="round" style="stroke-dasharray:251.2;stroke-dashoffset:251.2;transition:stroke-dashoffset 400ms ease;"></path>
+                </svg>
+                <div id="gaugePctValue" class="gauge-pct">0%</div>
+                <div class="gauge-caption">Measured from recorded cycles</div>
+              </div>
+              <div class="gauge-split">
+                <div class="gauge-tile">
+                  <span class="gauge-tile-label">Completed</span>
+                  <span id="gaugeCompletedCount" class="gauge-tile-val">0</span>
+                </div>
+                <div class="gauge-tile">
+                  <span class="gauge-tile-label">Open</span>
+                  <span id="gaugeOpenCount" class="gauge-tile-val">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="toolbar">
+          <div class="filter-pills" role="tablist">
+            <button type="button" class="filter-pill active" onclick="ManagerDashboard.setStatusFilter('ALL', this)">
+              <svg class="ico ico-xs"><use href="#ico-layers"></use></svg>
+              <span>All</span>
+            </button>
+            <button type="button" class="filter-pill" onclick="ManagerDashboard.setStatusFilter('OVERDUE', this)">
+              <svg class="ico ico-xs"><use href="#ico-clock"></use></svg>
+              <span>Overdue</span>
+            </button>
+            <button type="button" class="filter-pill" onclick="ManagerDashboard.setStatusFilter('NEEDS_ACK', this)">
+              <svg class="ico ico-xs"><use href="#ico-eye"></use></svg>
+              <span>Needs Review</span>
+            </button>
+            <button type="button" class="filter-pill" onclick="ManagerDashboard.setStatusFilter('ESCALATED', this)">
+              <svg class="ico ico-xs"><use href="#ico-alert"></use></svg>
+              <span>Escalated</span>
+            </button>
+            <button type="button" class="filter-pill" onclick="ManagerDashboard.setStatusFilter('COMPLETED', this)">
+              <svg class="ico ico-xs"><use href="#ico-check-circle"></use></svg>
+              <span>Completed</span>
+            </button>
+          </div>
+          <select id="mgrEmployeeFilter" class="select toolbar-select" onchange="ManagerDashboard.setEmployeeFilter(this.value)">
+            <option value="ALL">All Employees</option>
+          </select>
+        </div>
+
+        <section class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Task</th>
+                  <th>Cycle ID</th>
+                  <th>Due</th>
+                  <th>Status</th>
+                  <th>Overdue</th>
+                  <th>Proof</th>
+                  <th>Review</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="mgrCyclesBody">
+                <tr><td colspan="9" class="empty-state">Loading cycles...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+      <?!= include('comp_footer') ?>
+    </div>
+  </div>
+  <?!= include('comp_auth_modal') ?>
+
+  <div id="managerDrawerBackdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drawerTaskName">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawerTaskName" class="card-title" style="font-size:16px;">Cycle Review</h2>
+          <div id="drawerCycleId" class="mono" style="font-size:12px;color:var(--text-secondary);margin-top:3px;"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div id="drawerStatusBadge"></div>
+          <button type="button" class="icon-btn" aria-label="Close drawer" onclick="ManagerDashboard.closeDrawer()">
+            <svg class="ico ico-sm"><use href="#ico-x"></use></svg>
+          </button>
+        </div>
+      </div>
+      <div class="drawer-body">
+        <div class="detail-kv">
+          <span class="detail-k">Employee</span><span id="drawerEmployee" class="detail-v"></span>
+          <span class="detail-k">Due Time</span><span id="drawerDueAt" class="detail-v mono"></span>
+          <span class="detail-k">Proof</span><span id="drawerProofInfo" class="detail-v mono"></span>
+          <span class="detail-k">Evidence</span><span id="drawerEvidenceList" class="detail-v">Checking...</span>
+          <span class="detail-k">Exception</span><span id="drawerException" class="detail-v"></span>
+          <span class="detail-k">Escalation</span><span id="drawerEscalation" class="detail-v"></span>
+        </div>
+        <div class="notice-banner info">
+          <span>Logging acknowledgement records your review comment and keeps the task open until the employee submits proof.</span>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="drawerComment">Manager Review Comment *</label>
+          <textarea id="drawerComment" class="textarea" placeholder="Add review notes or exception decision reason..." maxlength="1000"></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="drawerApproveDue">New Deadline (only if approving extension)</label>
+          <input id="drawerApproveDue" class="input mono" type="datetime-local" />
+        </div>
+        <div class="btn-equal-row" style="margin-top:12px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="ManagerDashboard.decideException('EXTENSION_APPROVED', this)"><svg class="ico ico-xs"><use href="#ico-check-circle"></use></svg><span>Approve Ext.</span></button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="ManagerDashboard.decideException('EXTENSION_REJECTED', this)"><svg class="ico ico-xs"><use href="#ico-x"></use></svg><span>Reject Ext.</span></button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="ManagerDashboard.decideException('PAUSED', this)"><svg class="ico ico-xs"><use href="#ico-clock"></use></svg><span>Pause SLA</span></button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="ManagerDashboard.decideException('RESUME_SLA', this)"><svg class="ico ico-xs"><use href="#ico-refresh"></use></svg><span>Resume SLA</span></button>
+          <button type="button" class="btn btn-secondary btn-sm" style="grid-column:span 2;" onclick="ManagerDashboard.decideException('WAIVED', this)"><svg class="ico ico-xs"><use href="#ico-flag"></use></svg><span>Waive Cycle</span></button>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-secondary" onclick="ManagerDashboard.closeDrawer()"><svg class="ico ico-sm"><use href="#ico-x"></use></svg><span>Cancel</span></button>
+        <button id="btnAckIssue" type="button" class="btn btn-primary" onclick="ManagerDashboard.submitAcknowledgement()"><svg class="ico ico-sm"><use href="#ico-check-circle"></use></svg><span>Acknowledge</span></button>
+      </div>
+    </div>
+  </div>
+
+  <?!= include('comp_chatbot_widget') ?>
+
+  <?!= include('script_ui_state') ?>
+  <?!= include('script_api_client') ?>
+  <?!= include('script_app') ?>
+  <?!= include('script_assistant_widget') ?>
+  <?!= include('script_manager') ?>
+  <script>document.addEventListener("DOMContentLoaded", function () { document.getElementById("headerPageTitle").textContent = "Operations"; ManagerDashboard.init(); });</script>
+</body>
+</html>

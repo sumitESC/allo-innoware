@@ -1,0 +1,5 @@
+huggingface_hub
+spaces
+torch
+transformers>=4.45.0
+accelerate

@@ -1,0 +1,26 @@
+# Data Dictionary — 20 Google Sheets Tabs
+
+All sheets are created idempotently by `initializeSystem()` in `backend/Main.gs`. Re-running `initializeSystem()` adds missing sheets or columns without erasing existing operational records or audit logs.
+
+1. **`Task_Cycles` (Canonical Source of Truth)**
+   - `Cycle_ID` (PK), `Task_ID`, `Cycle_Number`, `Occurrence_Key` (unique), `Previous_Cycle_ID`, `Next_Cycle_ID`, `Task_Name`, `Assigned_Employee_ID`, `Assigned_Employee_Email`, `Created_At`, `Due_At`, `Cycle_Status` (`OPEN | COMPLETED | CANCELLED`), `Ticket_ID`, `Daily_Confirmation`, `Proof_Link`, `Employee_Note`, `Submitted_By`, `Submitted_At`, `Completed_By`, `Completed_At`, `Manager_Acknowledgement_Status`, `Manager_Reviewed_By`, `Manager_Reviewed_At`, `Manager_Comment`, `Escalation_Status`, `Escalation_Reason`, `Exception_Status`, `Exception_ID`, `Original_Due_At`, `SLA_Paused`, `SLA_Paused_At`, `SLA_Paused_Minutes`, `Config_Version`, `Config_Snapshot_JSON`, `Evidence_ID`, `Last_Updated_At`.
+15. **`Task_Master_Versions`**: `Version_ID`, `Task_ID`, `Version_Number`, `Config_Snapshot_JSON`, `Modified_By`, `Modified_At`, `Change_Summary`.
+16. **`Task_Exceptions`**: `Exception_ID`, `Cycle_ID`, `Task_ID`, `Exception_Type`, `Exception_Status`, `Requested_By_ID`, `Requested_By_Email`, `Requested_At`, `Reason`, `Original_Due_At`, `Requested_Due_At`, `Target_Employee_Email`, `Reviewed_By_Email`, `Decision_At`, `Manager_Comment`, `Pause_Started_At`, `Pause_Ended_At`.
+17. **`Evidence_Registry`**: `Evidence_ID`, `Cycle_ID`, `Task_ID`, `Evidence_Type`, `File_ID`, `Original_Filename`, `Mime_Type`, `Size_Bytes`, `Proof_Url`, `Uploaded_By`, `Uploaded_At`, `Storage_Scope`.
+18. **`System_Events`**: `Event_ID`, `Event_Type`, `Cycle_ID`, `Task_ID`, `Timestamp`, `Actor_ID`, `Actor_Email`, `Details_JSON`.
+19. **`Backup_History`**: `Backup_ID`, `Timestamp`, `Trigger_Type`, `Spreadsheet_ID`, `Backup_File_ID`, `Backup_Name`, `Backup_Url`, `Row_Counts_JSON`, `Integrity_Verified`, `Created_By`, `Restore_Tested_At`.
+2. **`Task_Master`**: `Task_ID` (PK), `Task_Name`, `Description`, `Assigned_Employee_ID`, `Assigned_Employee_Email`, `Frequency_Value`, `Frequency_Unit`, `Recurrence_Mode` (`WORKING_DAY | COMPLETION_BASED`), `First_Due_At`, `Due_Time`, `Timezone`, `Required_Proof_Type` (`WHATSAPP_CONFIRMATION | TICKET_ID`), `Manager_ID`, `Manager_Email`, `Leadership_Email`, `Manager_Alert_Delay_Minutes`, `Manager_Acknowledgement_SLA_Minutes`, `Resolution_SLA_Minutes`, `Active`, `Created_At`, `Updated_At`.
+3. **`Users`**: `User_ID` (PK), `Full_Name`, `Email`, `Role` (`EMPLOYEE | MANAGER | ADMIN | LEADERSHIP | REVIEWER`), `Active`, `Manager_ID`, `Manager_Email`, `Created_At`, `Updated_At`.
+4. **`Employee_Workbench` (Derived Projection)**: `Cycle_ID`, `Task_ID`, `Task_Name`, `Assigned_Employee_ID`, `Assigned_Employee_Email`, `Due_At`, `Required_Proof_Type`, `Cycle_Status`, `Operational_State` (`PENDING | OVERDUE | COMPLETED | CANCELLED`), `Ticket_ID`, `Daily_Confirmation`, `Proof_Link`, `Employee_Note`, `Completed_At`, `Last_Refreshed_At`.
+5. **`Manager_Dashboard` (Derived Projection)**: `Metric_Key`, `Metric_Label`, `Metric_Value`, `Detail_Scope`, `Last_Refreshed_At`.
+6. **`Holiday_Calendar`**: `Holiday_ID`, `Date` (`yyyy-MM-dd`), `Holiday_Name`, `Active`.
+7. **`Settings`**: `Setting_Key`, `Setting_Value`, `Updated_At`. **Never stores secrets** (`ConfigService.updateSetting` throws `SECURITY_VIOLATION` on secret key names).
+8. **`Notification_Outbox`**: `Notification_ID`, `Cycle_ID`, `Unique_Event_Key` (`MANAGER_ALERT|<Cycle_ID>`, `LEADERSHIP_NO_ACK|<Cycle_ID>`, `LEADERSHIP_UNRESOLVED|<Cycle_ID>`), `Notification_Type`, `Recipient`, `Subject`, `Notification_Status` (`PENDING | CLAIMED | SENT | FAILED | UNKNOWN | CANCELLED`), `Created_At`, `Claimed_At`, `Sent_At`, `Retry_Count`, `Last_Error`, `Delivery_Reference`.
+9. **`Audit_Log` (Append-Only)**: `Audit_ID`, `Timestamp`, `Actor_ID`, `Actor_Email`, `Actor_Role`, `Action`, `Task_ID`, `Cycle_ID`, `Old_Value`, `New_Value`, `Description`, `Request_ID`.
+10. **`Execution_Log`**: `Execution_ID`, `Started_At`, `Completed_At`, `Function_Name`, `Execution_Status`, `Duration_MS`, `Cycles_Processed`, `Alerts_Sent`, `Escalations_Sent`, `Errors`, `Execution_Summary`.
+11. **`Dead_Letter_Log`**: `Dead_Letter_ID`, `Timestamp`, `Source_Type`, `Reference_ID`, `Error_Category`, `Error_Message`, `Payload_Snapshot`, `Resolved`, `Resolution_Note`.
+12. **`AI_Usage_Log`**: `Request_ID`, `Timestamp`, `Provider`, `Model`, `Operation`, `Requested_By`, `Input_Tokens`, `Output_Tokens`, `Total_Tokens`, `Latency_MS`, `Request_Status`, `HTTP_Status`, `Fallback_Used`, `Error_Category`.
+13. **`AI_Reports`**: `Report_ID`, `Report_Type`, `Generated_At`, `Reporting_Period`, `Operational_Snapshot`, `Provider`, `Model`, `AI_Summary`, `Identified_Risks`, `Recommendations`, `Generation_Status`.
+14. **`Test_Control`**: `Test_Mode`, `Simulated_Now`, `Test_Email`, `Real_Emails_Enabled`, `Selected_Test_Case`, `Last_Test_Result`, `Last_Test_Run`.
+20. **`Device_Activity_Log`** *(plus optional live mirror to Supabase `app_device_sessions` & `app_activity_logs`)*: `Event_ID`, `Timestamp`, `Device_ID`, `User_Email`, `User_Role`, `Device_Type`, `OS_Name`, `Browser_Name`, `Viewport`, `Runtime_Env`, `Page_Name`, `Action_Type`, `Target_ID`, `Status`, `Details`, `Supabase_Synced`.
+

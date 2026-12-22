@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Platform User Guide — Allo Innoware</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <?!= include('style_global') ?>
+  <?!= include('style_dashboard') ?>
+</head>
+<body data-page="guide">
+  <?!= include('comp_icons') ?>
+  <script>window.ALLO_BOOT_CONFIG = <?!= BOOT_CONFIG_JSON ?>;</script>
+  <div class="app-shell">
+    <?!= include('comp_navigation') ?>
+    <div class="main-col">
+      <?!= include('comp_header_bar') ?>
+
+      <main class="content-wrap">
+        <?!= include('comp_notification_panel') ?>
+
+        <section class="guide-hero">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h2 class="card-title" style="font-size:18px;margin-bottom:4px;">How to Use Allo Innoware (Start in 60 Seconds)</h2>
+              <div style="font-size:13px;color:var(--text-secondary);">Simple visual guide for employees, managers, and administrators across Desktop and iPhone/Mobile.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="AlloApp.navigate('employee')">
+                <svg class="ico ico-sm"><use href="#ico-workbench"></use></svg>
+                <span>Open Workbench</span>
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="AlloAssistantWidget.open()">
+                <svg class="ico ico-sm"><use href="#ico-bot"></use></svg>
+                <span>Try Ops Assistant</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="guide-hero-steps">
+            <div class="guide-quick-step">
+              <span class="guide-num">1</span>
+              <div style="font-weight:700;margin-bottom:4px;">Pick Role or Sign In</div>
+              <div style="font-size:12px;color:var(--text-secondary);">Click the top-right profile pill to <strong>Sign In with Supabase</strong> or switch between Employee, Manager, Leadership, and Admin in preview mode.</div>
+            </div>
+            <div class="guide-quick-step">
+              <span class="guide-num">2</span>
+              <div style="font-weight:700;margin-bottom:4px;">Submit Daily / Ticket Proof</div>
+              <div style="font-size:12px;color:var(--text-secondary);">Open <strong>Workbench</strong>, select your task card, enter a <strong>Ticket ID</strong> or check <strong>WhatsApp Confirmation</strong>, and click <strong>Submit Completion</strong>.</div>
+            </div>
+            <div class="guide-quick-step">
+              <span class="guide-num">3</span>
+              <div style="font-weight:700;margin-bottom:4px;">Monitor SLAs &amp; Devices</div>
+              <div style="font-size:12px;color:var(--text-secondary);">Managers review overdue items in <strong>Operations</strong>; admins configure rules, run schedulers, and inspect Supabase device telemetry in <strong>Settings</strong>.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="whatsapp-guide" class="card">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <svg class="ico" style="color:var(--accent-primary);"><use href="#ico-message"></use></svg>
+              <h2 class="card-title">What Is WhatsApp Confirmation?</h2>
+            </div>
+            <span class="badge badge-orange">Daily Working-Day Task (TASK-001)</span>
+          </div>
+          <div class="card-body guide-whatsapp-grid">
+            <div>
+              <p style="margin:0 0 10px;font-size:13px;color:var(--text-primary);">
+                <strong>WhatsApp Confirmation</strong> is the daily proof requirement for recurring operational updates (such as <strong>Daily Operations Update</strong>) where an employee shares a quick status update inside the company's WhatsApp group every working day.
+              </p>
+              <ol class="guide-step-list">
+                <li><strong>Post in your team WhatsApp group first:</strong> Share your daily work summary message in the Allo Innoware WhatsApp group before <strong>5:00 PM IST</strong>.</li>
+                <li><strong>Confirm inside Workbench:</strong> Select <strong>Daily Operations Update</strong> on the <strong>Workbench</strong> page and check the box: <em>"I confirm today's update was shared in the Allo Innoware WhatsApp group."</em></li>
+                <li><strong>Optional link or screenshot:</strong> Paste a WhatsApp message link in <strong>Proof URL</strong> or upload a screenshot image via <strong>Attach Evidence File</strong> if requested by your manager.</li>
+                <li><strong>Honest employee attestation:</strong> Checking the box records a verified, timestamped confirmation (<span class="mono">Daily_Confirmation = TRUE</span>) under your user account and automatically creates the next working day's cycle (skipping weekends and holidays). The app never scrapes private WhatsApp chats.</li>
+              </ol>
+            </div>
+
+            <div class="guide-compare-box">
+              <div class="sidebar-section-label">Two Proof Modes Compared</div>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+                <div style="padding:10px 12px;background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:10px;">
+                  <div style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;margin-bottom:3px;">
+                    <svg class="ico ico-sm" style="color:var(--accent-primary);"><use href="#ico-message"></use></svg>
+                    <span>WhatsApp Confirmation</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--text-secondary);">Used by <strong>Daily Operations Update</strong>. Runs every working day (skips Sat/Sun &amp; holidays). Requires checkbox attestation + optional screenshot/link.</div>
+                </div>
+                <div style="padding:10px 12px;background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:10px;">
+                  <div style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;margin-bottom:3px;">
+                    <svg class="ico ico-sm" style="color:var(--text-primary);"><use href="#ico-ticket"></use></svg>
+                    <span>Ticket ID Proof</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--text-secondary);">Used by <strong>Portal Tasks A, B &amp; C</strong> (7, 15 &amp; 30 days). Requires entering a valid portal reference like <span class="mono">TKT-9482</span>. Next due date starts after valid completion.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="subtabs" role="tablist" aria-label="Filter guide screenshots">
+          <button type="button" class="subtab active" data-guide-tab="all" onclick="GuidePageView.filterCategory('all', this)">All Screens</button>
+          <button type="button" class="subtab" data-guide-tab="employee" onclick="GuidePageView.filterCategory('employee', this)">Employee &amp; WhatsApp</button>
+          <button type="button" class="subtab" data-guide-tab="manager" onclick="GuidePageView.filterCategory('manager', this)">Manager &amp; SLAs</button>
+          <button type="button" class="subtab" data-guide-tab="assistant" onclick="GuidePageView.filterCategory('assistant', this)">Assistant &amp; AI</button>
+          <button type="button" class="subtab" data-guide-tab="admin" onclick="GuidePageView.filterCategory('admin', this)">Admin &amp; Mobile</button>
+        </div>
+
+        <section class="guide-gallery-grid">
+          <article class="guide-shot-card" data-guide-card="employee">
+            <div class="guide-shot-frame" onclick="GuidePageView.openZoom(this.querySelector('img'), '1. Employee Workbench &amp; WhatsApp Confirmation')">
+              <img src="assets/guide/workbench.jpg" alt="Employee Workbench screen showing open task cards and WhatsApp Confirmation form" decoding="async" />
+              <span class="guide-zoom-pill"><svg class="ico ico-xs"><use href="#ico-zoom-in"></use></svg><span>Zoom UI</span></span>
+            </div>
+            <div class="guide-shot-body">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <h3 class="card-title">1. Workbench — Daily &amp; Ticket Tasks</h3>
+                <span class="badge badge-orange">Employee View</span>
+              </div>
+              <ol class="guide-step-list">
+                <li><strong>Pick a card on the left:</strong> Overdue items appear with red/amber badges; pending items show their due date and cadence.</li>
+                <li><strong>Complete tab:</strong> Enter <strong>Ticket ID</strong> (or tick <strong>WhatsApp Confirmation</strong> for Daily Update), attach optional file/URL, and click <strong>Submit Completion</strong>.</li>
+                <li><strong>Exception tab:</strong> Report a blocker or request a deadline extension (requires Manager approval).</li>
+              </ol>
+            </div>
+          </article>
+
+          <article class="guide-shot-card" data-guide-card="manager">
+            <div class="guide-shot-frame" onclick="GuidePageView.openZoom(this.querySelector('img'), '2. Manager Operations Dashboard &amp; Cycle Gauge')">
+              <img src="assets/guide/operations.jpg" alt="Operations dashboard showing team completion progress, KPI gauge, and overdue cycles table" decoding="async" />
+              <span class="guide-zoom-pill"><svg class="ico ico-xs"><use href="#ico-zoom-in"></use></svg><span>Zoom UI</span></span>
+            </div>
+            <div class="guide-shot-body">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <h3 class="card-title">2. Operations — Team SLAs &amp; Review</h3>
+                <span class="badge">Manager View</span>
+              </div>
+              <ol class="guide-step-list">
+                <li><strong>Inspect live KPIs:</strong> Check Total Cycles, Overdue counts, On-Time %, Avg Delay, and the Cycle Completion gauge.</li>
+                <li><strong>Filter rows:</strong> Use <strong>Overdue</strong>, <strong>Needs Review</strong>, or <strong>Escalated</strong> pills or filter by employee.</li>
+                <li><strong>Acknowledge safely:</strong> Click <strong>Review</strong> on any row to add manager notes or approve extensions—task status stays <strong>OPEN</strong> until employee proof arrives.</li>
+              </ol>
+            </div>
+          </article>
+
+          <article class="guide-shot-card" data-guide-card="assistant">
+            <div class="guide-shot-frame" onclick="GuidePageView.openZoom(this.querySelector('img'), '3. Floating Ops Task Assistant (Step-by-Step Drawer)')">
+              <img src="assets/guide/assistant.jpg" alt="Floating Ops Task Assistant drawer completing a task step-by-step with verification checkmarks" decoding="async" />
+              <span class="guide-zoom-pill"><svg class="ico ico-xs"><use href="#ico-zoom-in"></use></svg><span>Zoom UI</span></span>
+            </div>
+            <div class="guide-shot-body">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <h3 class="card-title">3. Floating Ops Task Assistant</h3>
+                <span class="badge badge-success">Available Everywhere</span>
+              </div>
+              <ol class="guide-step-list">
+                <li><strong>Open &amp; close:</strong> Tap the orange robot button at bottom-right to open; tap <strong>X</strong> to close anytime.</li>
+                <li><strong>Run focused tasks:</strong> Try <em>"Show my open tasks"</em>, <em>"Complete TASK-002 with ticket TKT-105"</em>, <em>"Run scheduler"</em>, or quick-action chips.</li>
+                <li><strong>Focus lock:</strong> If a Ticket ID or comment is missing, the assistant stays locked on that single task until completed or cancelled.</li>
+              </ol>
+            </div>
+          </article>
+
+          <article class="guide-shot-card" data-guide-card="assistant">
+            <div class="guide-shot-frame" onclick="GuidePageView.openZoom(this.querySelector('img'), '4. Insights &amp; Read-Only AI Reports')">
+              <img src="assets/guide/insights.jpg" alt="Insights and Reports screen showing quick prompts, Daily Summary, Weekly Analysis, and chat composer" decoding="async" />
+              <span class="guide-zoom-pill"><svg class="ico ico-xs"><use href="#ico-zoom-in"></use></svg><span>Zoom UI</span></span>
+            </div>
+            <div class="guide-shot-body">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <h3 class="card-title">4. Insights — Groq &amp; Gemini Reports</h3>
+                <span class="badge">Read-Only AI</span>
+              </div>
+              <ol class="guide-step-list">
+                <li><strong>Ask operational questions:</strong> Tap a quick question on the left or type any query about delays, bottlenecks, or pending reviews.</li>
+                <li><strong>Generate reports:</strong> Click <strong>Daily Summary</strong> (Groq) or <strong>Weekly Analysis</strong> (Gemini) to create grounded management reports.</li>
+                <li><strong>Read-only guarantee:</strong> AI reads verified repository snapshots only and cannot alter tasks, deadlines, or emails.</li>
+              </ol>
+            </div>
+          </article>
+
+          <article class="guide-shot-card" data-guide-card="admin">
+            <div class="guide-shot-frame" onclick="GuidePageView.openZoom(this.querySelector('img'), '5. Settings, Backups &amp; Supabase Device Telemetry')">
+              <img src="assets/guide/settings.jpg" alt="Settings screen displaying recurring task rules and configuration panel" decoding="async" />
+              <span class="guide-zoom-pill"><svg class="ico ico-xs"><use href="#ico-zoom-in"></use></svg><span>Zoom UI</span></span>
+            </div>
+            <div class="guide-shot-body">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <h3 class="card-title">5. Settings — Rules, SLAs &amp; Devices</h3>
+                <span class="badge">Admin View</span>
+              </div>
+              <ol class="guide-step-list">
+                <li><strong>Task Rules &amp; Team:</strong> Add/edit schedules (automatically creating new rule versions) and manage user roles.</li>
+                <li><strong>SLA &amp; Holidays:</strong> Adjust deadlines, manager alert delays, escalation timings, or click <strong>Run Scheduler</strong> immediately.</li>
+                <li><strong>Health &amp; Backups:</strong> Monitor AI health, Notification Outbox state, Workbook Backups, and live <strong>Supabase Device Telemetry</strong>.</li>
+              </ol>
+            </div>
+          </article>
+
+          <article class="guide-shot-card" data-guide-card="admin employee">
+            <div class="guide-shot-frame" onclick="GuidePageView.openZoom(this.querySelector('img'), '6. Mobile &amp; iPhone Responsive Layout')">
+              <img src="assets/guide/mobile.jpg" alt="Mobile layout on 390px viewport showing stacked cards, dark bottom dock, and floating assistant" decoding="async" />
+              <span class="guide-zoom-pill"><svg class="ico ico-xs"><use href="#ico-zoom-in"></use></svg><span>Zoom UI</span></span>
+            </div>
+            <div class="guide-shot-body">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <h3 class="card-title">6. iPhone &amp; Mobile Experience</h3>
+                <span class="badge badge-orange">LAN Tested</span>
+              </div>
+              <ol class="guide-step-list">
+                <li><strong>Open on your phone:</strong> Run <span class="mono">python run.py</span> and open the printed <span class="mono">http://192.168.x.x:4173</span> URL on your iPhone.</li>
+                <li><strong>Use the bottom pill dock:</strong> Tap icons along the dark bottom dock to jump between Workbench, Operations, Insights, Settings, and Guide.</li>
+                <li><strong>Automatic tracking:</strong> Every mobile visit and completed task is recorded in both Google Sheets and Supabase.</li>
+              </ol>
+            </div>
+          </article>
+        </section>
+      </main>
+      <?!= include('comp_footer') ?>
+    </div>
+  </div>
+  <?!= include('comp_auth_modal') ?>
+  <?!= include('comp_chatbot_widget') ?>
+
+  <div id="guideLightboxBackdrop" class="guide-lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="guideLightboxTitle" onclick="if (event.target === this) GuidePageView.closeZoom()">
+    <div class="guide-lightbox-card">
+      <div class="card-header">
+        <h3 id="guideLightboxTitle" class="card-title">UI Preview</h3>
+        <button type="button" class="icon-btn" aria-label="Close zoom preview" onclick="GuidePageView.closeZoom()">
+          <svg class="ico ico-sm"><use href="#ico-x"></use></svg>
+        </button>
+      </div>
+      <img id="guideLightboxImg" class="guide-lightbox-img" src="" alt="Expanded UI Screenshot" decoding="async" />
+    </div>
+  </div>
+
+  <?!= include('script_ui_state') ?>
+  <?!= include('script_api_client') ?>
+  <?!= include('script_app') ?>
+  <?!= include('script_assistant_widget') ?>
+  <?!= include('script_guide') ?>
+  <script>document.addEventListener("DOMContentLoaded", function () { document.getElementById("headerPageTitle").textContent = "User Guide"; GuidePageView.init(); });</script>
+</body>
+</html>

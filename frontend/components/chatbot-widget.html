@@ -1,0 +1,46 @@
+<button id="btnFloatingAssistant" type="button" class="chatbot-fab" aria-label="Open Assistant" onclick="AlloAssistantWidget.toggle()">
+  <svg class="ico ico-lg"><use href="#ico-bot"></use></svg>
+</button>
+
+<section id="assistantDrawer" class="chatbot-panel card hidden" role="dialog" aria-label="Operations Task Assistant">
+  <div class="card-header">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="kpi-icon-box" style="width:30px;height:30px;background:var(--bg-peach);color:var(--accent-primary);">
+        <svg class="ico ico-sm"><use href="#ico-bot"></use></svg>
+      </span>
+      <div>
+        <h2 class="card-title" style="font-size:14px;">Ops Task Assistant</h2>
+        <div style="font-size:11px;color:var(--text-secondary);">Step-by-step execution</div>
+      </div>
+    </div>
+    <button id="btnCloseAssistant" type="button" class="icon-btn" aria-label="Close assistant" onclick="AlloAssistantWidget.close()">
+      <svg class="ico ico-sm"><use href="#ico-x"></use></svg>
+    </button>
+  </div>
+
+  <div id="assistantFocusBanner" class="assistant-focus hidden">
+    <span id="assistantFocusText"></span>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="AlloAssistantWidget.cancelFocus()">Cancel</button>
+  </div>
+
+  <div id="assistantMessages" class="chatbot-messages">
+    <div class="assistant-msg">
+      <div style="font-weight:600;margin-bottom:4px;">Ready to execute one task at a time</div>
+      <div style="font-size:12px;color:var(--text-secondary);">Ask me to list/complete your tasks, acknowledge overdue items, run the scheduler, check system health, or show device activity.</div>
+    </div>
+  </div>
+
+  <div class="chatbot-quick">
+    <button type="button" class="btn btn-secondary btn-sm" onclick="AlloAssistantWidget.runQuick('LIST_MY_TASKS', 'Show my open tasks')">My Tasks</button>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="AlloAssistantWidget.runQuick('ASK_AI_INSIGHTS', 'Which tasks are overdue today?')">Overdue</button>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="AlloAssistantWidget.runQuick('SYSTEM_HEALTH_CHECK', 'Run health check')">Health</button>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="AlloAssistantWidget.runQuick('DEVICE_ACTIVITY_SUMMARY', 'Show device activity')">Devices</button>
+  </div>
+
+  <form class="chatbot-composer" onsubmit="AlloAssistantWidget.handleSubmit(event)">
+    <input id="assistantInput" class="input" type="text" placeholder="Type a task command..." maxlength="800" required />
+    <button id="btnSendAssistant" type="submit" class="btn btn-primary" aria-label="Send assistant command">
+      <svg class="ico ico-sm"><use href="#ico-send"></use></svg>
+    </button>
+  </form>
+</section>

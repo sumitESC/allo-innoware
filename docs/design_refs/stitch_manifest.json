@@ -1,0 +1,27 @@
+{
+  "projectName": "projects/8617761028438691768",
+  "projectId": "8617761028438691768",
+  "designSystemId": "assets/ed16539a9f4a47f589b94c3a4facb61e",
+  "screens": {
+    "employee_workbench": {
+      "screenName": "projects/8617761028438691768/screens/0ffcb0aa4e2e4df6b0902c1d505106af",
+      "htmlPath": "D:\\code\\ALLO INNOWARE\\frontend\\stitch_refs\\employee_workbench.html",
+      "imgPath": "D:\\code\\ALLO INNOWARE\\frontend\\stitch_refs\\employee_workbench.png"
+    },
+    "manager_dashboard": {
+      "screenName": "projects/8617761028438691768/screens/6516560eed96435faca435f08e58cc65",
+      "htmlPath": "D:\\code\\ALLO INNOWARE\\frontend\\stitch_refs\\manager_dashboard.html",
+      "imgPath": "D:\\code\\ALLO INNOWARE\\frontend\\stitch_refs\\manager_dashboard.png"
+    },
+    "ai_assistant": {
+      "screenName": "projects/8617761028438691768/screens/dc55d537c2cd463a8914fc9f7022993d",
+      "htmlPath": "D:\\code\\ALLO INNOWARE\\frontend\\stitch_refs\\ai_assistant.html",
+      "imgPath": "D:\\code\\ALLO INNOWARE\\frontend\\stitch_refs\\ai_assistant.png"
+    },
+    "admin_console": {
+      "screenName": "projects/8617761028438691768/screens/d41d5e85b081473fb4adc1b9ecd25bcb",
+      "htmlPath": "D:\\code\\ALLO INNOWARE\\frontend\\stitch_refs\\admin_console.html",
+      "imgPath": "D:\\code\\ALLO INNOWARE\\frontend\\stitch_refs\\admin_console.png"
+    }
+  }
+}

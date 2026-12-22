@@ -1,0 +1,28 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+**/.dev.vars
+.clasprc.json
+__pycache__/
+*.pyc
+*.pem
+*.key
+credentials*.json
+service-account*.json
+
+# Dependencies & Build Outputs
+node_modules/
+cloudflare/node_modules/
+dist/
+.wrangler/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Local QA artifacts
+tests/qa-screenshots/
+

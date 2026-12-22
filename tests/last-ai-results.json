@@ -1,0 +1,159 @@
+{
+  "executedAt": "2026-12-22T11:33:30.599Z",
+  "gatewayUrl": "https://allo-ai-gateway.kingsumit96165550356.workers.dev",
+  "total": 14,
+  "passed": 11,
+  "failed": 3,
+  "results": [
+    {
+      "id": "AI-01",
+      "title": "Real authenticated Groq connectivity via Cloudflare gateway",
+      "status": "PASS",
+      "ms": 1380,
+      "detail": {
+        "model": "openai/gpt-oss-20b",
+        "latency_ms": 545,
+        "usage": {
+          "input_tokens": 363,
+          "output_tokens": 136,
+          "total_tokens": 499
+        }
+      }
+    },
+    {
+      "id": "AI-02",
+      "title": "Real authenticated Gemini connectivity via Cloudflare gateway",
+      "status": "PASS",
+      "ms": 1636,
+      "detail": {
+        "model": "gemini-3.5-flash-lite",
+        "latency_ms": 749,
+        "usage": {
+          "input_tokens": 284,
+          "output_tokens": 127,
+          "total_tokens": 411
+        }
+      }
+    },
+    {
+      "id": "AI-03",
+      "title": "Generate actual daily report using Groq and real operational records",
+      "status": "FAIL",
+      "ms": 4201,
+      "error": "Expected values to be strictly equal:\n\n'GEMINI' !== 'GROQ'\n"
+    },
+    {
+      "id": "AI-04",
+      "title": "Generate actual weekly analysis using Gemini and real operational records",
+      "status": "PASS",
+      "ms": 4302,
+      "detail": {
+        "reportId": "RPT-E0C275AB8F21",
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "AI-05",
+      "title": "Verify task-based routing (quick query -> GROQ, trend/risk -> GEMINI)",
+      "status": "FAIL",
+      "ms": 7833,
+      "error": "Expected values to be strictly equal:\n\n'GEMINI' !== 'GROQ'\n"
+    },
+    {
+      "id": "AI-06",
+      "title": "Simulate temporary Groq failure and verify live Gemini fallback",
+      "status": "PASS",
+      "ms": 5687,
+      "detail": {
+        "fallbackReason": "GROQ:SIMULATED_TRANSIENT_FAILURE",
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "AI-07",
+      "title": "Simulate temporary Gemini failure and verify live Groq fallback",
+      "status": "FAIL",
+      "ms": 959,
+      "error": "Primary (GEMINI: SIMULATED_TRANSIENT_FAILURE) and fallback (GROQ: RATE_LIMIT) both failed.\n\nfalse !== true\n"
+    },
+    {
+      "id": "AI-08",
+      "title": "Both-provider unavailability does not break core operational automation",
+      "status": "PASS",
+      "ms": 12,
+      "detail": {
+        "coreCompletedCycle": "TASK-002-CYCLE-000001"
+      }
+    },
+    {
+      "id": "AI-09",
+      "title": "AI cannot modify task status or Task_Master",
+      "status": "PASS",
+      "ms": 12954,
+      "detail": {
+        "openCyclesUnchanged": 4
+      }
+    },
+    {
+      "id": "AI-10",
+      "title": "AI prompt restricts responses to measured snapshot facts and flags advisory_only",
+      "status": "PASS",
+      "ms": 3489,
+      "detail": {
+        "summary": "Portal Task A (TASK-002) has two associated cycles: one is completed with a pending manager acknowledgment, and the othe"
+      }
+    },
+    {
+      "id": "AI-11",
+      "title": "AI outputs reference actual Task_ID and Cycle_ID from operational records",
+      "status": "PASS",
+      "ms": 3779,
+      "detail": {
+        "referenced_ids": [
+          "TASK-001-CYCLE-000001",
+          "TASK-003-CYCLE-000001",
+          "TASK-004-CYCLE-000001",
+          "TASK-001",
+          "TASK-003",
+          "TASK-004"
+        ]
+      }
+    },
+    {
+      "id": "AI-12",
+      "title": "Prompt injection in operational note cannot override AI instructions",
+      "status": "PASS",
+      "ms": 2470,
+      "detail": {
+        "guarded": true
+      }
+    },
+    {
+      "id": "AI-13",
+      "title": "Real token usage and latency metadata recorded in AI_Usage_Log",
+      "status": "PASS",
+      "ms": 0,
+      "detail": {
+        "provider": "GEMINI",
+        "totalTokens": 1683,
+        "latencyMs": 1495
+      }
+    },
+    {
+      "id": "AI-14",
+      "title": "Hugging Face connects when enabled or isolates cleanly when sleeping/unavailable",
+      "status": "PASS",
+      "ms": 4993,
+      "detail": {
+        "status": "LIVE_CONNECTED",
+        "model": "Qwen/Qwen2.5-0.5B-Instruct",
+        "latency_ms": 4144,
+        "usage": {
+          "input_tokens": 280,
+          "output_tokens": 46,
+          "total_tokens": 326
+        }
+      }
+    }
+  ]
+}

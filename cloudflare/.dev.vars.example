@@ -1,0 +1,6 @@
+# Copy to cloudflare/.dev.vars for local wrangler dev (never commit .dev.vars)
+GROQ_API_KEY=replace_with_groq_key
+GEMINI_API_KEY=replace_with_gemini_key
+INTERNAL_GATEWAY_SECRET=replace_with_32_plus_char_secret
+HUGGINGFACE_API_TOKEN=optional_hf_token
+
