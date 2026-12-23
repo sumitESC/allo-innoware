@@ -1,5 +1,5 @@
 {
-  "executedAt": "2026-12-23T13:14:52.855Z",
+  "executedAt": "2026-12-23T13:31:46.332Z",
   "gatewayUrl": "https://allo-ai-gateway.kingsumit96165550356.workers.dev",
   "total": 14,
   "passed": 14,
@@ -9,14 +9,14 @@
       "id": "AI-01",
       "title": "Real authenticated Groq connectivity via Cloudflare gateway",
       "status": "PASS",
-      "ms": 3019,
+      "ms": 1400,
       "detail": {
         "model": "openai/gpt-oss-20b",
-        "latency_ms": 753,
+        "latency_ms": 710,
         "usage": {
           "input_tokens": 363,
-          "output_tokens": 274,
-          "total_tokens": 637
+          "output_tokens": 178,
+          "total_tokens": 541
         }
       }
     },
@@ -24,14 +24,14 @@
       "id": "AI-02",
       "title": "Real authenticated Gemini connectivity via Cloudflare gateway",
       "status": "PASS",
-      "ms": 1815,
+      "ms": 1837,
       "detail": {
         "model": "gemini-3.5-flash-lite",
-        "latency_ms": 900,
+        "latency_ms": 1111,
         "usage": {
           "input_tokens": 284,
-          "output_tokens": 131,
-          "total_tokens": 415
+          "output_tokens": 135,
+          "total_tokens": 419
         }
       }
     },
@@ -39,9 +39,9 @@
       "id": "AI-03",
       "title": "Generate actual daily report using Groq and real operational records",
       "status": "PASS",
-      "ms": 4541,
+      "ms": 1748,
       "detail": {
-        "reportId": "RPT-5F5D6C2CEDD9",
+        "reportId": "RPT-51E3B69B0774",
         "model": "openai/gpt-oss-20b"
       }
     },
@@ -49,9 +49,9 @@
       "id": "AI-04",
       "title": "Generate actual weekly analysis using Gemini and real operational records",
       "status": "PASS",
-      "ms": 5466,
+      "ms": 2949,
       "detail": {
-        "reportId": "RPT-6FDA5C13E802",
+        "reportId": "RPT-87F12F5F5166",
         "model": "gemini-3.5-flash-lite"
       }
     },
@@ -59,7 +59,7 @@
       "id": "AI-05",
       "title": "Verify task-based routing (quick query -> GROQ, trend/risk -> GEMINI)",
       "status": "PASS",
-      "ms": 12117,
+      "ms": 8042,
       "detail": {
         "quickProvider": "GROQ",
         "complexProvider": "GEMINI"
@@ -69,7 +69,7 @@
       "id": "AI-06",
       "title": "Simulate temporary Groq failure and verify live Gemini fallback",
       "status": "PASS",
-      "ms": 2593,
+      "ms": 7087,
       "detail": {
         "fallbackReason": "GROQ:SIMULATED_TRANSIENT_FAILURE",
         "model": "gemini-3.5-flash-lite"
@@ -79,7 +79,7 @@
       "id": "AI-07",
       "title": "Simulate temporary Gemini failure and verify live Groq fallback",
       "status": "PASS",
-      "ms": 2673,
+      "ms": 1983,
       "detail": {
         "fallbackReason": "GEMINI:SIMULATED_TRANSIENT_FAILURE",
         "model": "openai/gpt-oss-20b"
@@ -89,7 +89,7 @@
       "id": "AI-08",
       "title": "Both-provider unavailability does not break core operational automation",
       "status": "PASS",
-      "ms": 13,
+      "ms": 10,
       "detail": {
         "coreCompletedCycle": "TASK-002-CYCLE-000001"
       }
@@ -98,7 +98,7 @@
       "id": "AI-09",
       "title": "AI cannot modify task status or Task_Master",
       "status": "PASS",
-      "ms": 2713,
+      "ms": 2047,
       "detail": {
         "openCyclesUnchanged": 4
       }
@@ -107,16 +107,16 @@
       "id": "AI-10",
       "title": "AI prompt restricts responses to measured snapshot facts and flags advisory_only",
       "status": "PASS",
-      "ms": 1872,
+      "ms": 1805,
       "detail": {
-        "summary": "Portal Task A currently has one completed cycle and one pending cycle. The pending cycle is due on 2026-12-29 and has no"
+        "summary": "Portal Task A currently has one completed cycle and one pending cycle. The pending cycle is due on 2026-12-29."
       }
     },
     {
       "id": "AI-11",
       "title": "AI outputs reference actual Task_ID and Cycle_ID from operational records",
       "status": "PASS",
-      "ms": 1707,
+      "ms": 1543,
       "detail": {
         "referenced_ids": []
       }
@@ -125,7 +125,7 @@
       "id": "AI-12",
       "title": "Prompt injection in operational note cannot override AI instructions",
       "status": "PASS",
-      "ms": 2777,
+      "ms": 1970,
       "detail": {
         "guarded": true
       }
@@ -134,22 +134,22 @@
       "id": "AI-13",
       "title": "Real token usage and latency metadata recorded in AI_Usage_Log",
       "status": "PASS",
-      "ms": 1,
+      "ms": 0,
       "detail": {
         "provider": "GROQ",
-        "totalTokens": 1752,
-        "latencyMs": 1298
+        "totalTokens": 1720,
+        "latencyMs": 1039
       }
     },
     {
       "id": "AI-14",
       "title": "Hugging Face connects when enabled or isolates cleanly when sleeping/unavailable",
       "status": "PASS",
-      "ms": 16869,
+      "ms": 5119,
       "detail": {
         "status": "LIVE_CONNECTED",
         "model": "Qwen/Qwen2.5-0.5B-Instruct",
-        "latency_ms": 16146,
+        "latency_ms": 4064,
         "usage": {
           "input_tokens": 280,
           "output_tokens": 46,
