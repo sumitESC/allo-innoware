@@ -18,6 +18,7 @@ var ReportingService = (function () {
     var ackPending = 0;
     var escalated = 0;
 
+    var empStats = {};
     for (var j = 0; j < cycles.length; j++) {
       var c = cycles[j];
       var t = taskMap[c.Task_ID] || {};
@@ -27,6 +28,18 @@ var ReportingService = (function () {
       if (opState === "OVERDUE") overdue++;
       if (String(c.Manager_Acknowledgement_Status) === "PENDING") ackPending++;
       if (c.Escalation_Status && c.Escalation_Status !== "NONE") escalated++;
+
+      var empKey = c.Assigned_Employee_ID || c.Assigned_Employee_Email || "UNASSIGNED";
+      if (!empStats[empKey]) {
+        empStats[empKey] = { email: c.Assigned_Employee_Email || empKey, open: 0, overdue: 0, completed: 0 };
+      }
+      if (opState === "COMPLETED") empStats[empKey].completed++;
+      else if (opState === "OVERDUE") {
+        empStats[empKey].open++;
+        empStats[empKey].overdue++;
+      } else if (opState === "PENDING") {
+        empStats[empKey].open++;
+      }
 
       wbRows.push({
         Cycle_ID: c.Cycle_ID,
@@ -47,18 +60,36 @@ var ReportingService = (function () {
       });
     }
 
+    var stateRank = { OVERDUE: 0, PENDING: 1, COMPLETED: 2, CANCELLED: 3 };
+    wbRows.sort(function (a, b) {
+      var ra = stateRank[a.Operational_State] !== undefined ? stateRank[a.Operational_State] : 9;
+      var rb = stateRank[b.Operational_State] !== undefined ? stateRank[b.Operational_State] : 9;
+      if (ra !== rb) return ra - rb;
+      return String(a.Due_At).localeCompare(String(b.Due_At));
+    });
+
     SpreadsheetRepository.replaceProjectionRows("Employee_Workbench", wbRows);
 
     var rate = total > 0 ? Math.round((completed / total) * 1000) / 10 : 0;
     var dashRows = [
-      { Metric_Key: "TOTAL_CYCLES", Metric_Label: "Total Task Cycles", Metric_Value: total, Detail_Scope: "CANONICAL_TASK_CYCLES", Last_Refreshed_At: nowIso },
-      { Metric_Key: "COMPLETED_CYCLES", Metric_Label: "Completed Cycles", Metric_Value: completed, Detail_Scope: "CANONICAL_TASK_CYCLES", Last_Refreshed_At: nowIso },
-      { Metric_Key: "PENDING_CYCLES", Metric_Label: "Pending (On-Time Open)", Metric_Value: pending, Detail_Scope: "CANONICAL_TASK_CYCLES", Last_Refreshed_At: nowIso },
-      { Metric_Key: "OVERDUE_CYCLES", Metric_Label: "Overdue Cycles", Metric_Value: overdue, Detail_Scope: "CANONICAL_TASK_CYCLES", Last_Refreshed_At: nowIso },
-      { Metric_Key: "MANAGER_ACK_PENDING", Metric_Label: "Manager Ack Pending", Metric_Value: ackPending, Detail_Scope: "SLA_ENGINE", Last_Refreshed_At: nowIso },
-      { Metric_Key: "LEADERSHIP_ESCALATIONS", Metric_Label: "Leadership Escalations", Metric_Value: escalated, Detail_Scope: "ESCALATION_ENGINE", Last_Refreshed_At: nowIso },
-      { Metric_Key: "COMPLETION_PCT", Metric_Label: "Completion Rate (%)", Metric_Value: rate, Detail_Scope: "CALCULATED", Last_Refreshed_At: nowIso }
+      { Metric_Key: "TOTAL_CYCLES", Metric_Label: "Total Task Cycles", Metric_Value: "=COUNTA(Task_Cycles!A2:A)", Detail_Scope: "FORMULA_TASK_CYCLES", Last_Refreshed_At: nowIso },
+      { Metric_Key: "COMPLETED_CYCLES", Metric_Label: "Completed Cycles", Metric_Value: '=COUNTIF(Task_Cycles!L2:L,"COMPLETED")', Detail_Scope: "FORMULA_TASK_CYCLES", Last_Refreshed_At: nowIso },
+      { Metric_Key: "PENDING_CYCLES", Metric_Label: "Pending (On-Time Open)", Metric_Value: '=COUNTIF(Employee_Workbench!I2:I,"PENDING")', Detail_Scope: "FORMULA_WORKBENCH", Last_Refreshed_At: nowIso },
+      { Metric_Key: "OVERDUE_CYCLES", Metric_Label: "Overdue Cycles", Metric_Value: '=COUNTIF(Employee_Workbench!I2:I,"OVERDUE")', Detail_Scope: "FORMULA_WORKBENCH", Last_Refreshed_At: nowIso },
+      { Metric_Key: "MANAGER_ACK_PENDING", Metric_Label: "Manager Ack Pending", Metric_Value: '=COUNTIF(Task_Cycles!U2:U,"PENDING")', Detail_Scope: "FORMULA_SLA_ENGINE", Last_Refreshed_At: nowIso },
+      { Metric_Key: "LEADERSHIP_ESCALATIONS", Metric_Label: "Leadership Escalations", Metric_Value: '=COUNTIFS(Task_Cycles!Y2:Y,"<>NONE",Task_Cycles!Y2:Y,"<>")', Detail_Scope: "FORMULA_ESCALATION", Last_Refreshed_At: nowIso },
+      { Metric_Key: "COMPLETION_PCT", Metric_Label: "Completion Rate (%)", Metric_Value: '=IF(C2>0,ROUND(C3/C2*100,1),0)', Detail_Scope: "FORMULA_CALCULATED", Last_Refreshed_At: nowIso }
     ];
+    Object.keys(empStats).sort().forEach(function (eid) {
+      var safeId = String(eid).replace(/"/g, "");
+      dashRows.push({
+        Metric_Key: "EMP_" + eid,
+        Metric_Label: "Employee " + eid + " (" + empStats[eid].email + ")",
+        Metric_Value: '=COUNTIFS(Employee_Workbench!D2:D,"' + safeId + '",Employee_Workbench!H2:H,"OPEN")&" open ("&COUNTIFS(Employee_Workbench!D2:D,"' + safeId + '",Employee_Workbench!I2:I,"OVERDUE")&" overdue), "&COUNTIFS(Employee_Workbench!D2:D,"' + safeId + '",Employee_Workbench!I2:I,"COMPLETED")&" completed"',
+        Detail_Scope: "FORMULA_EMPLOYEE_STATUS",
+        Last_Refreshed_At: nowIso
+      });
+    });
     SpreadsheetRepository.replaceProjectionRows("Manager_Dashboard", dashRows);
 
     return {

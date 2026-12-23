@@ -6,8 +6,8 @@ All tests below were executed against the implemented codebase and live deployed
 
 | Suite | Scope | Passed | Failed |
 |---|---|---|---|
-| Build & Static Validation (`python run.py build`) | 72 GAS files (`dist/gas`), 85 core files, 0 secret leaks | PASS | 0 |
-| Engineering Unit Suite (`python run.py test`) | `TC-01` through `TC-55` (Apps Script VM + MockClock + MockEmailProvider + MockAIProvider + MockDrive) | 55 / 55 | 0 |
+| Build & Static Validation (`python run.py build`) | 73 GAS files (`dist/gas`), 86 core files, 0 secret leaks | PASS | 0 |
+| Engineering Unit Suite (`python run.py test`) | `TC-01` through `TC-58` (Apps Script VM + MockClock + MockEmailProvider + MockAIProvider + MockDrive) | 58 / 58 | 0 |
 | Live AI & Cloudflare Gateway Suite (`python run.py test-ai`) | `AI-01` through `AI-14` (Live Worker + HMAC + Durable Object + Groq + Gemini) | 14 / 14 | 0 |
 | Playwright Mobile & Desktop QA (`python run.py qa`) | 5 pages (`employee`, `manager`, `ai-assistant`, `admin`, `guide`) x Desktop (`1440x900`) & Mobile (`390x844`) + interactive checks | 10 / 10 | 0 |
 
@@ -70,6 +70,9 @@ All tests below were executed against the implemented codebase and live deployed
 | TC-53 | TelemetryService logs visitor device & actions to `Device_Activity_Log` and syncs Supabase tables cleanly | PASS |
 | TC-54 | Interviewer no-login demo works in `TEST_MODE`, is rejected in `PRODUCTION`, and unauthorized logins fail closed (`UNAUTHORIZED_USER`) | PASS |
 | TC-55 | `EvaluatorSeed.seedEvaluatorDemoData()` populates demo cycles, exceptions, outbox & AI report idempotently and refuses `PRODUCTION` | PASS |
+| TC-56 | `Settings` Date objects skip redundant lookups and ISO `Due_Time` strings parse accurately in `Asia/Kolkata` | PASS |
+| TC-57 | `setupAllAutomated` runs idempotent init, demo seed, 5-minute trigger install & initial scheduler pass in one call | PASS |
+| TC-58 | Direct single-point edit in `Employee_Workbench` closes cycle, creates next cycle & refreshes `Manager_Dashboard` formulas | PASS |
 
 ## 3. Live AI Provider & Gateway Tests (AI-01 to AI-14)
 Executed live against `https://allo-ai-gateway.kingsumit96165550356.workers.dev` routing to Groq (`openai/gpt-oss-20b`), Gemini (`gemini-3.5-flash-lite`), and Hugging Face ZeroGPU (`kingsumit/allo-ai-gateway`, `Qwen/Qwen2.5-0.5B-Instruct`), verifying real connectivity, task-based routing, bidirectional fallback, read-only guards, prompt-injection defense, and real token/latency logging (`AI-14` verified HTTP 200 live Hugging Face response with `308` tokens / `3633 ms`, while preserving safe `PROVIDER_DISABLED`/`TIMEOUT`/`UNAVAILABLE` isolation when offline).

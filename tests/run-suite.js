@@ -1051,6 +1051,34 @@ tc("TC-57", "setupAllAutomated runs init, demo seed, 5-minute trigger & schedule
   assert.strictEqual(fresh.ctx.CycleRepository.listAll().length, cyclesBefore);
 });
 
+tc("TC-58", "Direct single-point edit in Employee_Workbench closes cycle, creates next cycle, and updates formulas", () => {
+  const h = setupEnv();
+  const { ctx } = h;
+  const wbSheet = h.getMainSheet("Employee_Workbench");
+  const rows = ctx.SpreadsheetRepository.readAllObjects("Employee_Workbench");
+  const ticketRow = rows.find((r) => r.Task_ID === "TASK-002" && r.Cycle_Status === "OPEN");
+  const dailyRow = rows.find((r) => r.Task_ID === "TASK-001" && r.Cycle_Status === "OPEN");
+  assert(ticketRow && dailyRow);
+
+  wbSheet.getRange(ticketRow._rowIndex, 10, 1, 1).setValues([["TKT-SHEET-808"]]);
+  h.setActiveEmail("employee.b@allo-innoware.example");
+  const r1 = ctx.handleSpreadsheetEdit({ range: wbSheet.getRange(ticketRow._rowIndex, 10, 1, 1) });
+  assert.strictEqual(r1.cycle.Cycle_Status, "COMPLETED");
+  assert.strictEqual(r1.cycle.Ticket_ID, "TKT-SHEET-808");
+  assert.strictEqual(r1.nextCycleCreated, true);
+
+  const refreshedDaily = ctx.SpreadsheetRepository.readAllObjects("Employee_Workbench").find((r) => r.Cycle_ID === dailyRow.Cycle_ID);
+  wbSheet.getRange(refreshedDaily._rowIndex, 11, 1, 1).setValues([["TRUE"]]);
+  h.setActiveEmail("employee.a@allo-innoware.example");
+  const r2 = ctx.handleSpreadsheetEdit({ range: wbSheet.getRange(refreshedDaily._rowIndex, 11, 1, 1) });
+  assert.strictEqual(r2.cycle.Cycle_Status, "COMPLETED");
+  assert.strictEqual(r2.cycle.Daily_Confirmation, "TRUE");
+
+  const dash = ctx.SpreadsheetRepository.readAllObjects("Manager_Dashboard");
+  assert(dash.some((d) => String(d.Metric_Value).startsWith("=COUNTIF")));
+  assert(dash.some((d) => String(d.Metric_Key).startsWith("EMP_USR-EMP-A")));
+});
+
 function main() {
   let passed = 0;
   let failed = 0;

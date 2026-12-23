@@ -364,6 +364,15 @@ window.AdminConsoleView = (function () {
       badge.className = "badge " + (health.overallOk ? "badge-success" : "badge-warning");
     }
     var obs = health.observability || {};
+    var sheetLink = document.getElementById("btnOpenActiveSheet");
+    if (sheetLink) {
+      if (obs.spreadsheetUrl) {
+        sheetLink.href = obs.spreadsheetUrl;
+        sheetLink.classList.remove("hidden");
+      } else {
+        sheetLink.classList.add("hidden");
+      }
+    }
     var obsEl = document.getElementById("observabilityStrip");
     if (obsEl) {
       obsEl.textContent = "Failed Runs: " + (obs.failedExecutionCount || 0) +

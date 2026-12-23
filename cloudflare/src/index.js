@@ -146,12 +146,15 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (request.method === "GET" && url.pathname === "/health") {
+    if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
       return jsonResponse({
         ok: true,
         service: "allo-ai-gateway",
         version: "1.0.0",
+        status: "operational",
         timestamp: new Date().toISOString(),
+        auth: "HMAC-SHA256 + GatewayGuardDO",
+        endpoints: ["GET /", "GET /health", "POST /v1/ai/query", "POST /v1/ai/report", "POST /v1/ai/test"],
         providers: {
           groq: { configured: Boolean(env.GROQ_API_KEY), model: env.GROQ_MODEL || "openai/gpt-oss-20b" },
           gemini: { configured: Boolean(env.GEMINI_API_KEY), model: env.GEMINI_MODEL || "gemini-3.5-flash-lite" },

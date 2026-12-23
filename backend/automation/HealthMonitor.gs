@@ -99,6 +99,8 @@ var HealthMonitor = (function () {
       totalChecks: checks.length,
       checks: checks,
       observability: {
+        spreadsheetId: ss ? ss.getId() : ConfigService.getScriptProp("SPREADSHEET_ID", ""),
+        spreadsheetUrl: ss ? ss.getUrl() : "",
         lastExecution: execs.length ? execs[execs.length - 1] : null,
         failedExecutionCount: failedExecs,
         failedNotificationCount: failedNotifs,

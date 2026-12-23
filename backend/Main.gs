@@ -32,10 +32,16 @@ function setupAllAutomated(options) {
   });
 
   var elapsedMs = new Date().getTime() - t0;
-  console.log("[auto-setup] COMPLETE in " + elapsedMs + "ms | sheets=" + initRes.sheets + ", triggerInstalledNow=" + triggerInstalledNow + ", sched=" + (schedRes && schedRes.status));
+  var ssUrl = "";
+  try {
+    var activeSs = SpreadsheetRepository.getSpreadsheet();
+    if (activeSs && activeSs.getUrl) ssUrl = activeSs.getUrl();
+  } catch (_eu) {}
+  console.log("[auto-setup] COMPLETE in " + elapsedMs + "ms | sheets=" + initRes.sheets + ", triggerInstalledNow=" + triggerInstalledNow + ", sched=" + (schedRes && schedRes.status) + ", sheetUrl=" + ssUrl);
   return {
     ok: true,
     environment: env,
+    spreadsheetUrl: ssUrl,
     initialization: initRes,
     demoSeed: demoRes,
     trigger: trgStatus,
@@ -44,6 +50,62 @@ function setupAllAutomated(options) {
     elapsedMs: elapsedMs,
     message: "Full automation active: 20 sheets initialized, 5-min background trigger installed, and live operational view refreshed."
   };
+}
+
+function handleSpreadsheetEdit(e) {
+  if (!e || !e.range) return;
+  var sheet = e.range.getSheet();
+  if (!sheet || sheet.getName() !== "Employee_Workbench") return;
+  var row = e.range.getRow();
+  var col = e.range.getColumn();
+  if (row < 2 || (col !== 10 && col !== 11)) return;
+
+  SpreadsheetRepository.resetCache();
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var rowVals = sheet.getRange(row, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var rowObj = {};
+  for (var i = 0; i < headers.length; i++) {
+    rowObj[String(headers[i] || "").trim()] = rowVals[i];
+  }
+  var cycleId = String(rowObj.Cycle_ID || "").trim();
+  if (!cycleId || String(rowObj.Cycle_Status || "").toUpperCase() !== "OPEN") return;
+
+  var reqProof = String(rowObj.Required_Proof_Type || "TICKET_ID").toUpperCase();
+  var ticketVal = String(rowObj.Ticket_ID || "").trim();
+  var dailyConf = rowObj.Daily_Confirmation === true || String(rowObj.Daily_Confirmation || "").toUpperCase() === "TRUE";
+  if (reqProof === "TICKET_ID" && ticketVal.length < 3) return;
+  if (reqProof === "WHATSAPP_CONFIRMATION" && !dailyConf) return;
+
+  var activeEmail = "";
+  try {
+    activeEmail = String(Session.getActiveUser().getEmail() || "").trim().toLowerCase();
+  } catch (_eUser) {}
+  var actingEmail = activeEmail;
+  if (!actingEmail && ConfigService.isInterviewerDemoAllowed()) {
+    actingEmail = String(rowObj.Assigned_Employee_Email || "").trim().toLowerCase();
+  }
+  if (!actingEmail) return;
+
+  AuthService.setTestSessionEmail(actingEmail);
+  try {
+    var actor = AuthService.getCurrentUser(false);
+    var res = SubmissionService.submitCompletion({
+      cycle_id: cycleId,
+      ticket_id: ticketVal,
+      daily_confirmation: dailyConf,
+      proof_link: String(rowObj.Proof_Link || "").trim(),
+      employee_note: String(rowObj.Employee_Note || "Completed directly via Employee_Workbench sheet").trim()
+    }, actor, "REQ-SHEET-" + new Date().getTime());
+    try {
+      var ss = SpreadsheetRepository.getSpreadsheet();
+      if (ss && typeof ss.toast === "function") {
+        ss.toast(res.message + (res.nextCycle ? (" Next cycle: " + res.nextCycle.Cycle_ID) : ""), "Allo Innoware Ops", 6);
+      }
+    } catch (_et) {}
+    return res;
+  } finally {
+    AuthService.clearTestSessionEmail();
+  }
 }
 
 function initOpenSpreadsheetAndTz_() {

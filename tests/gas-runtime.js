@@ -30,7 +30,7 @@ function createGasContext(options = {}) {
 
   function makeSheet(name, initialGrid) {
     const grid = initialGrid ? initialGrid.map((r) => r.slice()) : [];
-    return {
+    const sheetObj = {
       _name: name,
       _grid: grid,
       getName: () => name,
@@ -38,6 +38,9 @@ function createGasContext(options = {}) {
       getLastColumn: () => (grid[0] ? grid[0].length : 0),
       setFrozenRows: () => {},
       getRange: (row, col, numRows = 1, numCols = 1) => ({
+        getSheet: () => sheetObj,
+        getRow: () => row,
+        getColumn: () => col,
         getValues: () => {
           const out = [];
           for (let r = 0; r < numRows; r++) {
@@ -75,6 +78,7 @@ function createGasContext(options = {}) {
         }
       })
     };
+    return sheetObj;
   }
 
   function makeSpreadsheet(id, ssName) {
@@ -87,6 +91,7 @@ function createGasContext(options = {}) {
       getUrl: () => `https://docs.google.com/spreadsheets/d/${id}/edit`,
       getSpreadsheetTimeZone: () => ssTz,
       setSpreadsheetTimeZone: (tz) => { ssTz = tz; },
+      toast: () => {},
       getSheetByName: (n) => sheets.get(n) || null,
       getSheets: () => Array.from(sheets.values()),
       insertSheet: (n) => {
@@ -250,8 +255,10 @@ function createGasContext(options = {}) {
       newTrigger: (fn) => ({
         timeBased: function () { return this; },
         everyMinutes: function (m) { this._m = m; return this; },
+        forSpreadsheet: function (id) { this._ssId = id; return this; },
+        onEdit: function () { this._ev = "EDIT"; return this; },
         create: function () {
-          const t = { getUniqueId: () => `TRG-${triggers.length + 1}`, getHandlerFunction: () => fn, getEventType: () => "CLOCK" };
+          const t = { getUniqueId: () => `TRG-${triggers.length + 1}`, getHandlerFunction: () => fn, getEventType: () => this._ev || "CLOCK" };
           triggers.push(t);
           return t;
         }

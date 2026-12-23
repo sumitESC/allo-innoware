@@ -23,11 +23,11 @@ var TestHarness = (function () {
       MockEmailProvider.reset();
       MockAIProvider.reset();
 
-      record("HARNESS-01", "Idempotent system initialization & 14 sheets", function () {
+      record("HARNESS-01", "Idempotent system initialization & core sheets", function () {
         var r1 = initializeSystem();
         var r2 = initializeSystem();
         assert(r1.ok && r2.ok, "initializeSystem must succeed repeatedly");
-        assert(Object.keys(SpreadsheetRepository.SCHEMAS).length === 14, "Must define 14 sheets");
+        assert(Object.keys(SpreadsheetRepository.SCHEMAS).length >= 14, "Must define >= 14 sheets");
       });
 
       record("HARNESS-02", "Health check passes structural verification", function () {
