@@ -75,7 +75,9 @@ function createGasContext(options = {}) {
           while (grid.length > 0 && grid[grid.length - 1].every((v) => v === "" || v === undefined || v === null)) {
             grid.pop();
           }
-        }
+        },
+        setFontWeight: function () { return this; },
+        setBackground: function () { return this; }
       })
     };
     return sheetObj;
@@ -84,6 +86,7 @@ function createGasContext(options = {}) {
   function makeSpreadsheet(id, ssName) {
     const sheets = new Map();
     let ssTz = options.spreadsheetTimezone || "Asia/Kolkata";
+    let activeSheet = null;
     const ssObj = {
       _sheets: sheets,
       getId: () => id,
@@ -94,6 +97,18 @@ function createGasContext(options = {}) {
       toast: () => {},
       getSheetByName: (n) => sheets.get(n) || null,
       getSheets: () => Array.from(sheets.values()),
+      setActiveSheet: (s) => { activeSheet = s; return s; },
+      moveActiveSheet: (pos) => {
+        if (!activeSheet) return;
+        const arr = Array.from(sheets.entries()).filter(([k]) => k !== activeSheet.getName());
+        const idx = Math.max(0, Math.min(arr.length, pos - 1));
+        arr.splice(idx, 0, [activeSheet.getName(), activeSheet]);
+        sheets.clear();
+        for (const [k, v] of arr) sheets.set(k, v);
+      },
+      deleteSheet: (s) => {
+        if (s && s.getName) sheets.delete(s.getName());
+      },
       insertSheet: (n) => {
         const s = makeSheet(n);
         sheets.set(n, s);

@@ -1026,16 +1026,22 @@ tc("TC-56", "Settings Date objects do not recurse via TimeUtils.getTimezone() an
   assert.strictEqual(ctx.TimeUtils.formatDisplay(parsedDue, "Asia/Kolkata"), "2026-12-22 17:00");
 });
 
-tc("TC-57", "setupAllAutomated runs init, demo seed, 5-minute trigger & scheduler idempotently in one call", () => {
+tc("TC-57", "setupAllAutomated runs init, demo seed, 5-minute trigger & scheduler idempotently and puts Employee_Workbench first", () => {
   const fresh = require("./gas-runtime").createGasContext({
     spreadsheetId: "AUTO_SS_57",
     appEnv: "DEVELOPMENT"
   });
+  fresh.ctx.SpreadsheetRepository.getSpreadsheet().insertSheet("Sheet1");
   const first = fresh.ctx.setupAllAutomated({ requestId: "REQ-TC57-1" });
   assert.strictEqual(first.ok, true);
   assert.strictEqual(first.triggerInstalledNow, true);
   assert.strictEqual(fresh.ctx.TriggerManager.getTriggerStatus().count, 1);
+  assert.strictEqual(fresh.ctx.TriggerManager.getTriggerStatus().hasEditTrigger, true);
   assert(fresh.ctx.AuditRepository.listExecutions().length >= 1);
+  const orderedNames = fresh.ctx.SpreadsheetRepository.getSpreadsheet().getSheets().map((s) => s.getName());
+  assert.strictEqual(orderedNames[0], "Employee_Workbench");
+  assert.strictEqual(orderedNames[1], "Manager_Dashboard");
+  assert.strictEqual(orderedNames.includes("Sheet1"), false);
 
   fresh.setActiveEmail("employee.a@allo-innoware.example");
   const blocked = fresh.ctx.apiRunFullAutoSetup({ request_id: "REQ-TC57-EMP" });

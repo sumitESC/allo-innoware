@@ -91,6 +91,7 @@ var ReportingService = (function () {
       });
     });
     SpreadsheetRepository.replaceProjectionRows("Manager_Dashboard", dashRows);
+    ensureFrontSheetLayout_();
 
     return {
       totalCycles: total,
@@ -101,6 +102,46 @@ var ReportingService = (function () {
       escalated: escalated,
       completionRatePct: rate
     };
+  }
+
+  function ensureFrontSheetLayout_() {
+    try {
+      var ss = SpreadsheetRepository.getSpreadsheet();
+      if (!ss || typeof ss.getSheets !== "function") return;
+      var sheets = ss.getSheets();
+      if (!sheets || sheets.length === 0) return;
+      var sheet1 = ss.getSheetByName ? ss.getSheetByName("Sheet1") : null;
+      var firstIsWorkbench = sheets[0] && sheets[0].getName && sheets[0].getName() === "Employee_Workbench";
+      if (firstIsWorkbench && !sheet1) return;
+
+      var order = ["Employee_Workbench", "Manager_Dashboard", "Task_Master", "Task_Cycles", "Audit_Log"];
+      for (var i = 0; i < order.length; i++) {
+        var target = SpreadsheetRepository.getSheet(order[i], false);
+        if (target && typeof ss.setActiveSheet === "function" && typeof ss.moveActiveSheet === "function") {
+          ss.setActiveSheet(target);
+          ss.moveActiveSheet(i + 1);
+          if (i <= 1) {
+            try {
+              var lc = target.getLastColumn();
+              if (lc > 0) {
+                var hdr = target.getRange(1, 1, 1, lc);
+                if (hdr && typeof hdr.setFontWeight === "function") hdr.setFontWeight("bold");
+                if (hdr && typeof hdr.setBackground === "function") hdr.setBackground("#FFF2E6");
+              }
+            } catch (_eStyle) {}
+          }
+        }
+      }
+
+      if (sheet1 && typeof ss.deleteSheet === "function") {
+        var lr = sheet1.getLastRow();
+        var lcol = sheet1.getLastColumn();
+        if (lr === 0 && lcol === 0 && ss.getSheets().length > 1) {
+          ss.deleteSheet(sheet1);
+          SpreadsheetRepository.resetCache();
+        }
+      }
+    } catch (_eLayout) {}
   }
 
   function buildScopedOperationalSnapshot(actor, periodDays) {

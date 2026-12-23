@@ -14,7 +14,7 @@ function setupAllAutomated(options) {
 
   var trgStatus = TriggerManager.getTriggerStatus();
   var triggerInstalledNow = false;
-  if (!trgStatus.installed) {
+  if (!trgStatus.installed || !trgStatus.hasEditTrigger) {
     trgStatus = TriggerManager.installOperationalTrigger(5);
     triggerInstalledNow = true;
   }

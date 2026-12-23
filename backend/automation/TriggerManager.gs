@@ -45,17 +45,22 @@ var TriggerManager = (function () {
   function getTriggerStatus() {
     var triggers = ScriptApp.getProjectTriggers();
     var matching = [];
+    var hasEditTrigger = false;
     for (var i = 0; i < triggers.length; i++) {
-      if (triggers[i].getHandlerFunction() === HANDLER_NAME) {
+      var fn = triggers[i].getHandlerFunction();
+      if (fn === HANDLER_NAME) {
         matching.push({
           uniqueId: triggers[i].getUniqueId(),
-          handler: triggers[i].getHandlerFunction(),
+          handler: fn,
           eventType: String(triggers[i].getEventType())
         });
+      } else if (fn === EDIT_HANDLER_NAME) {
+        hasEditTrigger = true;
       }
     }
     return {
       installed: matching.length > 0,
+      hasEditTrigger: hasEditTrigger,
       count: matching.length,
       triggers: matching
     };
