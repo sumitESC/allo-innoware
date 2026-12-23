@@ -275,6 +275,10 @@ function createGasContext(options = {}) {
       createTemplateFromFile: () => ({
         evaluate: () => ({ setTitle: function () { return this; }, setXFrameOptionsMode: function () { return this; } })
       })
+    },
+    ContentService: {
+      MimeType: { JSON: "JSON" },
+      createTextOutput: (txt) => ({ getContent: () => txt, setMimeType: function () { return this; } })
     }
   };
 

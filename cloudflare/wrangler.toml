@@ -2,6 +2,33 @@ name = "allo-ai-gateway"
 main = "src/index.js"
 compatibility_date = "2025-12-01"
 
+[assets]
+directory = "../dist/preview"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"
+run_worker_first = [
+  "/",
+  "/dashboard",
+  "/manager",
+  "/operations",
+  "/employee",
+  "/workbench",
+  "/app",
+  "/ai-assistant",
+  "/insights",
+  "/assistant",
+  "/admin",
+  "/settings",
+  "/guide",
+  "/docs",
+  "/sheet",
+  "/spreadsheet",
+  "/health",
+  "/api/*",
+  "/v1/ai/*"
+]
+
 [vars]
 APP_ENV = "production"
 WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwbN7Dvx6Jmi_nDObwwEe5fqMqPKEvgC3-4T4b0VtkX0KSYDC7lZtjQ5nwzrZ5_6S7p/exec"

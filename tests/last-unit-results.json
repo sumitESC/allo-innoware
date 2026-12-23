@@ -1,356 +1,362 @@
 {
-  "executedAt": "2026-12-23T13:16:44.870Z",
-  "total": 58,
-  "passed": 58,
+  "executedAt": "2026-12-23T13:48:42.175Z",
+  "total": 59,
+  "passed": 59,
   "failed": 0,
   "results": [
     {
       "id": "TC-01",
       "title": "Recurring Cycle (7-day task closes cycle, records Ticket ID & timestamp, creates next cycle +7d)",
       "status": "PASS",
-      "ms": 112
+      "ms": 88
     },
     {
       "id": "TC-02",
       "title": "Single-Point Completion updates only existing cycle without duplicating rows",
       "status": "PASS",
-      "ms": 61
+      "ms": 25
     },
     {
       "id": "TC-03",
       "title": "Daily Task records WhatsApp confirmation, employee identity, timestamp & next working day",
       "status": "PASS",
-      "ms": 63
+      "ms": 29
     },
     {
       "id": "TC-04",
       "title": "Same-Day Manager Alert queues and sends exactly one manager email at 5:15 PM",
       "status": "PASS",
-      "ms": 72
+      "ms": 36
     },
     {
       "id": "TC-05",
       "title": "Manager Acknowledgement captures manager identity, timestamp, comment & keeps task OPEN",
       "status": "PASS",
-      "ms": 69
+      "ms": 36
     },
     {
       "id": "TC-06",
       "title": "Leadership Escalation fires after 120-min manager acknowledgement SLA expires",
       "status": "PASS",
-      "ms": 81
+      "ms": 46
     },
     {
       "id": "TC-07",
       "title": "Escalation Timing handles acknowledged-unresolved L3, completion cancellation & holidays",
       "status": "PASS",
-      "ms": 93
+      "ms": 49
     },
     {
       "id": "TC-08",
       "title": "Duplicate Prevention on repeated scheduler runs",
       "status": "PASS",
-      "ms": 72
+      "ms": 44
     },
     {
       "id": "TC-09",
       "title": "Double submission rejected / idempotent without duplicate cycle generation",
       "status": "PASS",
-      "ms": 59
+      "ms": 26
     },
     {
       "id": "TC-10",
       "title": "Concurrent employee submission blocked cleanly when LockService busy",
       "status": "PASS",
-      "ms": 56
+      "ms": 23
     },
     {
       "id": "TC-11",
       "title": "Unauthorized employee submission rejected and audited",
       "status": "PASS",
-      "ms": 60
+      "ms": 26
     },
     {
       "id": "TC-12",
       "title": "Unauthorized employee cannot execute manager acknowledgement",
       "status": "PASS",
-      "ms": 66
+      "ms": 32
     },
     {
       "id": "TC-13",
       "title": "Missing Ticket ID rejected on ticket-required task",
       "status": "PASS",
-      "ms": 61
+      "ms": 21
     },
     {
       "id": "TC-14",
       "title": "Invalid/Unknown Cycle ID rejected",
       "status": "PASS",
-      "ms": 63
+      "ms": 23
     },
     {
       "id": "TC-15",
       "title": "Script failure after mail handoff marks notification UNKNOWN and prevents blind resend",
       "status": "PASS",
-      "ms": 74
+      "ms": 36
     },
     {
       "id": "TC-16",
       "title": "Transient email failure increments Retry_Count and escalates to Dead_Letter_Log after 3 failures",
       "status": "PASS",
-      "ms": 71
+      "ms": 40
     },
     {
       "id": "TC-17",
       "title": "Invalid Groq key handled gracefully without breaking core task submission",
       "status": "PASS",
-      "ms": 63
+      "ms": 27
     },
     {
       "id": "TC-18",
       "title": "Invalid Gemini key handled with controlled error",
       "status": "PASS",
-      "ms": 59
+      "ms": 23
     },
     {
       "id": "TC-19",
       "title": "Groq-to-Gemini fallback activates on Groq failure",
       "status": "PASS",
-      "ms": 66
+      "ms": 25
     },
     {
       "id": "TC-20",
       "title": "Gemini-to-Groq fallback activates on Gemini failure",
       "status": "PASS",
-      "ms": 58
+      "ms": 23
     },
     {
       "id": "TC-21",
       "title": "Both providers unavailable logs failure and leaves core system intact",
       "status": "PASS",
-      "ms": 56
+      "ms": 25
     },
     {
       "id": "TC-22",
       "title": "Malformed AI JSON response is rejected before display/storage",
       "status": "PASS",
-      "ms": 57
+      "ms": 24
     },
     {
       "id": "TC-23",
       "title": "Missing spreadsheet header detected by runSystemHealthCheck",
       "status": "PASS",
-      "ms": 60
+      "ms": 22
     },
     {
       "id": "TC-24",
       "title": "Timezone mismatch flagged by runSystemHealthCheck",
       "status": "PASS",
-      "ms": 58
+      "ms": 24
     },
     {
       "id": "TC-25",
       "title": "Holiday and weekend scheduling skips Sat/Sun & Dec 25 holiday",
       "status": "PASS",
-      "ms": 115
+      "ms": 28
     },
     {
       "id": "TC-26",
       "title": "Prompt injection inside employee notes is sanitized and cannot mutate Task_Cycles",
       "status": "PASS",
-      "ms": 63
+      "ms": 28
     },
     {
       "id": "TC-27",
       "title": "Audit history and existing cycles preserved when initializeSystem() runs again",
       "status": "PASS",
-      "ms": 66
+      "ms": 27
     },
     {
       "id": "TC-28",
       "title": "Scheduler recovers stale CLAIMED notification to UNKNOWN and completes deferred outbox",
       "status": "PASS",
-      "ms": 77
+      "ms": 34
     },
     {
       "id": "TC-29",
       "title": "Real-email isolation routes all emails strictly to TEST_EMAIL while TEST_MODE=true",
       "status": "PASS",
-      "ms": 76
+      "ms": 30
     },
     {
       "id": "TC-30",
       "title": "Settings sheet rejects secret keys and codebase has zero exposed API keys",
       "status": "PASS",
-      "ms": 61
+      "ms": 22
     },
     {
       "id": "TC-31",
       "title": "Hugging Face timeout does not affect core workflow or mandatory AI providers",
       "status": "PASS",
-      "ms": 57
+      "ms": 25
     },
     {
       "id": "TC-32",
       "title": "AI query snapshot strictly scopes EMPLOYEE to assigned cycles only",
       "status": "PASS",
-      "ms": 55
+      "ms": 21
     },
     {
       "id": "TC-33",
       "title": "TriggerManager installs 5-minute trigger and HealthMonitor verifies it",
       "status": "PASS",
-      "ms": 62
+      "ms": 21
     },
     {
       "id": "TC-34",
       "title": "Admin can reconcile UNKNOWN notification via MARK_SENT or APPROVE_RESEND",
       "status": "PASS",
-      "ms": 76
+      "ms": 34
     },
     {
       "id": "TC-35",
       "title": "Employee requests deadline extension without directly modifying Due_At",
       "status": "PASS",
-      "ms": 63
+      "ms": 22
     },
     {
       "id": "TC-36",
       "title": "Manager approves deadline extension, updating Due_At and preserving Original_Due_At",
       "status": "PASS",
-      "ms": 62
+      "ms": 23
     },
     {
       "id": "TC-37",
       "title": "Manager rejects deadline extension and keeps original Due_At intact",
       "status": "PASS",
-      "ms": 62
+      "ms": 28
     },
     {
       "id": "TC-38",
       "title": "Employee requests reassignment and manager approves transfer to active employee",
       "status": "PASS",
-      "ms": 59
+      "ms": 24
     },
     {
       "id": "TC-39",
       "title": "Blocked task + manager PAUSED exception pauses SLA overdue alerts until RESUME_SLA",
       "status": "PASS",
-      "ms": 74
+      "ms": 32
     },
     {
       "id": "TC-40",
       "title": "Admin user deactivation revokes API access and reassigns open cycles when specified",
       "status": "PASS",
-      "ms": 63
+      "ms": 24
     },
     {
       "id": "TC-41",
       "title": "Task_Master update versions configuration and leaves historical cycles unchanged",
       "status": "PASS",
-      "ms": 64
+      "ms": 26
     },
     {
       "id": "TC-42",
       "title": "Evidence upload validates MIME type & size and stores file in restricted private folder",
       "status": "PASS",
-      "ms": 60
+      "ms": 24
     },
     {
       "id": "TC-43",
       "title": "Evidence access authorization permits assignee/manager and blocks unrelated employee",
       "status": "PASS",
-      "ms": 60
+      "ms": 22
     },
     {
       "id": "TC-44",
       "title": "Manager notification digest aggregates multiple overdue tasks into one email while keeping individual outbox rows",
       "status": "PASS",
-      "ms": 64
+      "ms": 36
     },
     {
       "id": "TC-45",
       "title": "Email quota exhaustion leaves Notification_Outbox recoverable without crashing scheduler",
       "status": "PASS",
-      "ms": 73
+      "ms": 27
     },
     {
       "id": "TC-46",
       "title": "Admin reconciles UNKNOWN notification state via MARK_SENT or APPROVE_RESEND",
       "status": "PASS",
-      "ms": 73
+      "ms": 35
     },
     {
       "id": "TC-47",
       "title": "AI provenance attaches deterministic verified_facts, uses employee aliases, and strips unverified citations",
       "status": "PASS",
-      "ms": 64
+      "ms": 24
     },
     {
       "id": "TC-48",
       "title": "AI daily request budget enforcement rejects excess queries without breaking core operations",
       "status": "PASS",
-      "ms": 67
+      "ms": 27
     },
     {
       "id": "TC-49",
       "title": "DEVELOPMENT/TESTING environment refuses PROD_SPREADSHEET_ID and blocks real company emails",
       "status": "PASS",
-      "ms": 66
+      "ms": 24
     },
     {
       "id": "TC-50",
       "title": "Scheduled/manual backup verifies integrity checksum and passes non-destructive restore test",
       "status": "PASS",
-      "ms": 61
+      "ms": 23
     },
     {
       "id": "TC-51",
       "title": "Supabase HS256 JWT verifies cryptographically and rejects tampered or expired tokens",
       "status": "PASS",
-      "ms": 126
+      "ms": 42
     },
     {
       "id": "TC-52",
       "title": "Ops Assistant executes step-by-step tasks under RBAC, locks focus for missing proof, and blocks bulk injections",
       "status": "PASS",
-      "ms": 61
+      "ms": 25
     },
     {
       "id": "TC-53",
       "title": "TelemetryService logs visitor device & actions to Device_Activity_Log and syncs Supabase tables cleanly",
       "status": "PASS",
-      "ms": 68
+      "ms": 21
     },
     {
       "id": "TC-54",
       "title": "Interviewer demo works without login in TEST_MODE, is blocked in PRODUCTION, and unauthorized logins fail closed",
       "status": "PASS",
-      "ms": 130
+      "ms": 49
     },
     {
       "id": "TC-55",
       "title": "EvaluatorSeed populates demo history, exceptions, outbox & AI report idempotently and refuses PRODUCTION",
       "status": "PASS",
-      "ms": 121
+      "ms": 49
     },
     {
       "id": "TC-56",
       "title": "Settings Date objects do not recurse via TimeUtils.getTimezone() and Due_Time ISO strings parse cleanly",
       "status": "PASS",
-      "ms": 53
+      "ms": 22
     },
     {
       "id": "TC-57",
       "title": "setupAllAutomated runs init, demo seed, 5-minute trigger & scheduler idempotently in one call",
       "status": "PASS",
-      "ms": 90
+      "ms": 69
     },
     {
       "id": "TC-58",
       "title": "Direct single-point edit in Employee_Workbench closes cycle, creates next cycle, and updates formulas",
       "status": "PASS",
-      "ms": 65
+      "ms": 28
+    },
+    {
+      "id": "TC-59",
+      "title": "Signed Apps Script doPost RPC bridge verifies HMAC, rejects replays, and runs dashboard & submissions",
+      "status": "PASS",
+      "ms": 31
     }
   ]
 }

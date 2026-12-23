@@ -1079,6 +1079,49 @@ tc("TC-58", "Direct single-point edit in Employee_Workbench closes cycle, create
   assert(dash.some((d) => String(d.Metric_Key).startsWith("EMP_USR-EMP-A")));
 });
 
+tc("TC-59", "Signed Apps Script doPost RPC bridge verifies HMAC, rejects replays, and runs dashboard & submissions", () => {
+  const crypto = require("crypto");
+  const h = setupEnv();
+  const { ctx } = h;
+  h.setScriptProp("AI_GATEWAY_SIGNING_SECRET", "bridge-secret-59");
+
+  function signPost(method, payload, tsOverride, nonceOverride, badSig) {
+    const payloadJson = JSON.stringify(payload || {});
+    const ts = tsOverride !== undefined ? tsOverride : Date.now();
+    const nonce = nonceOverride || ("RPC-59-" + Math.random().toString(36).slice(2, 10));
+    const sig = badSig || crypto.createHmac("sha256", "bridge-secret-59").update(`${ts}.${nonce}.${method}.${payloadJson}`).digest("hex");
+    const out = ctx.doPost({ postData: { contents: JSON.stringify({ rpc_method: method, payload_json: payloadJson, ts, nonce, sig }) } });
+    return JSON.parse(out.getContent());
+  }
+
+  const badAuth = signPost("apiGetManagerDashboard", {}, Date.now(), "RPC-59-BAD", "0000000000000000");
+  assert.strictEqual(badAuth.success, false);
+  assert(badAuth.error.includes("UNAUTHORIZED"));
+
+  h.setActiveEmail("");
+  const okDash = signPost("apiGetManagerDashboard", {}, Date.now(), "RPC-59-DASH-1");
+  assert.strictEqual(okDash.success, true, okDash.error);
+  assert(okDash.data && okDash.data.summary && Array.isArray(okDash.data.cycles));
+
+  const replayDash = signPost("apiGetManagerDashboard", {}, Date.now(), "RPC-59-DASH-1");
+  assert.strictEqual(replayDash.success, false);
+  assert(replayDash.error.includes("Duplicate RPC nonce"));
+
+  const signedOut = signPost("apiGetManagerDashboard", { explicit_signed_out: true });
+  assert.strictEqual(signedOut.success, false);
+  assert(signedOut.error.includes("AUTH_REQUIRED"));
+
+  const openB = ctx.CycleRepository.listOpenCycles().find((c) => c.Task_ID === "TASK-002");
+  const subRes = signPost("apiSubmitCompletion", {
+    demo_session_email: "employee.b@allo-innoware.example",
+    cycle_id: openB.Cycle_ID,
+    ticket_id: "TKT-CF-59",
+    request_id: "REQ-CF-59"
+  });
+  assert.strictEqual(subRes.success, true, subRes.error);
+  assert.strictEqual(subRes.data.cycle.Cycle_Status, "COMPLETED");
+});
+
 function main() {
   let passed = 0;
   let failed = 0;

@@ -415,9 +415,12 @@ window.AlloApp = (function () {
     else if (/Safari\//i.test(ua) && !/Chrome|Chromium/i.test(ua)) browserName = "Safari";
     else if (/Firefox\//i.test(ua)) browserName = "Firefox";
 
+    var hostName = window.location.hostname || "";
     var runtimeEnv = AlloApiClient.hasGasRuntime()
       ? "GAS_WEBAPP"
-      : (/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname || "") ? "LOCAL_PREVIEW" : "LAN_PREVIEW");
+      : (hostName.indexOf("workers.dev") !== -1
+          ? "CLOUDFLARE_WEB"
+          : (/^(localhost|127\.0\.0\.1)$/i.test(hostName) ? "LOCAL_PREVIEW" : "LAN_PREVIEW"));
 
     var tz = "";
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_e) {}

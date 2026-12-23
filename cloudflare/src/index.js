@@ -1,4 +1,4 @@
-import { verifySignedRequest } from "./auth.js";
+import { verifySignedRequest, computeHmacHex } from "./auth.js";
 import { resolvePrimaryProvider } from "./router.js";
 import { executeWithFallback } from "./fallback.js";
 import { formatSuccessEnvelope, formatErrorEnvelope } from "./usage.js";
@@ -403,6 +403,142 @@ export class GatewayGuardDO {
   }
 }
 
+const ASSET_PAGE_ROUTES = {
+  "/dashboard": "/manager.html",
+  "/manager": "/manager.html",
+  "/operations": "/manager.html",
+  "/employee": "/employee.html",
+  "/workbench": "/employee.html",
+  "/app": "/employee.html",
+  "/ai-assistant": "/ai-assistant.html",
+  "/insights": "/ai-assistant.html",
+  "/assistant": "/ai-assistant.html",
+  "/admin": "/admin.html",
+  "/settings": "/admin.html",
+  "/guide": "/guide.html",
+  "/docs": "/guide.html",
+};
+
+function isUnauthorizedAuthErr(msg) {
+  return /UNAUTHORIZED_USER|AUTH_FORBIDDEN|NOT REGISTERED|DEACTIVATED|NOT ALLOWED/i.test(String(msg || ""));
+}
+
+async function callAppsScriptRpc(rpcMethod, payload, env) {
+  const secret = env.INTERNAL_GATEWAY_SECRET;
+  const webAppUrl = env.WEB_APP_URL || DEFAULT_WEB_APP_URL;
+  if (!secret || !webAppUrl) {
+    return {
+      success: false,
+      request_id: (payload && payload.request_id) || "RPC-CFG",
+      data: {},
+      message: "",
+      error: "Apps Script bridge configuration missing.",
+    };
+  }
+  const ts = Date.now();
+  const nonce = "RPC-" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+  const payloadObj = payload && typeof payload === "object" ? payload : {};
+  const payloadJson = JSON.stringify(payloadObj);
+  const canonical = `${ts}.${nonce}.${rpcMethod}.${payloadJson}`;
+  const sig = await computeHmacHex(secret, canonical);
+  try {
+    const resp = await fetch(webAppUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rpc_method: rpcMethod, payload_json: payloadJson, ts, nonce, sig }),
+      redirect: "follow",
+    });
+    const text = await resp.text();
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed && typeof parsed === "object" && typeof parsed.success === "boolean") {
+        return parsed;
+      }
+    } catch (_pe) {}
+    return {
+      success: false,
+      request_id: payloadObj.request_id || nonce,
+      data: {},
+      message: "",
+      error: `Apps Script bridge returned non-JSON response (HTTP ${resp.status}). Ensure latest @HEAD/Web App deployment has doPost.`,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      request_id: payloadObj.request_id || nonce,
+      data: {},
+      message: "",
+      error: err && err.message ? err.message : "Apps Script bridge fetch failed.",
+    };
+  }
+}
+
+async function handleBrowserApiRoute(pathname, request, env) {
+  if (pathname === "/api/__preview/users" && request.method === "GET") {
+    const rpc = await callAppsScriptRpc("apiGetSessionDirectory", {}, env);
+    const d = rpc.data || {};
+    return jsonResponse({
+      users: Array.isArray(d.demoUsers) ? d.demoUsers : [],
+      activeEmail: (d.user && d.user.email) || d.defaultDemoEmail || "",
+    });
+  }
+  if (pathname === "/api/__preview/switch-user" && request.method === "POST") {
+    return jsonResponse({ success: true });
+  }
+  if (pathname === "/api/__auth/guest-demo" && request.method === "POST") {
+    return jsonResponse({ success: true });
+  }
+  if (pathname === "/api/__auth/logout" && request.method === "POST") {
+    return jsonResponse({ success: true });
+  }
+  if (pathname === "/api/__auth/status" && request.method === "GET") {
+    const rpc = await callAppsScriptRpc("apiSupabaseStatus", {}, env);
+    return jsonResponse(rpc.data || { supabase: { configured: false, googleEnabled: false } });
+  }
+
+  let body = {};
+  if (request.method === "POST") {
+    try {
+      body = JSON.parse((await request.text()) || "{}");
+    } catch (_je) {
+      return jsonResponse({ success: false, request_id: "REQ-JSON", data: {}, message: "", error: "Invalid JSON body." }, 400);
+    }
+  }
+
+  if (pathname === "/api/__auth/login" && request.method === "POST") {
+    const rpc = await callAppsScriptRpc("apiSupabaseLogin", body, env);
+    if (!rpc.success) {
+      return jsonResponse({ success: false, error: rpc.error || "Sign in failed.", unauthorized: isUnauthorizedAuthErr(rpc.error) });
+    }
+    return jsonResponse({ success: true, ...(rpc.data || {}) });
+  }
+  if (pathname === "/api/__auth/signup" && request.method === "POST") {
+    const rpc = await callAppsScriptRpc("apiSupabaseSignup", body, env);
+    if (!rpc.success) {
+      return jsonResponse({ success: false, error: rpc.error || "Sign up failed.", unauthorized: isUnauthorizedAuthErr(rpc.error) });
+    }
+    return jsonResponse({ success: true, ...(rpc.data || {}) });
+  }
+  if (pathname === "/api/__auth/verify-token" && request.method === "POST") {
+    const rpc = await callAppsScriptRpc("apiVerifySupabaseSession", { supabase_token: body.access_token || body.supabase_token || "" }, env);
+    if (!rpc.success) {
+      return jsonResponse({ success: false, error: rpc.error || "Verification failed.", unauthorized: isUnauthorizedAuthErr(rpc.error) });
+    }
+    return jsonResponse({ success: true, data: rpc.data || {} });
+  }
+
+  if (request.method === "POST") {
+    const methodName = decodeURIComponent(pathname.slice("/api/".length));
+    if (!/^api[A-Za-z0-9_]+$/.test(methodName)) {
+      return jsonResponse({ success: false, request_id: "REQ-404", data: {}, message: "", error: "Unsupported API method." }, 404);
+    }
+    const rpc = await callAppsScriptRpc(methodName, body, env);
+    return jsonResponse(rpc, 200);
+  }
+
+  return jsonResponse({ success: false, request_id: "REQ-405", data: {}, message: "", error: "Method Not Allowed." }, 405);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -412,26 +548,27 @@ export default {
     const webAppUrl = env.WEB_APP_URL || DEFAULT_WEB_APP_URL;
     const sheetUrl = env.SPREADSHEET_URL || DEFAULT_SPREADSHEET_URL;
 
-    const redirectRoutes = {
-      "/dashboard": `${webAppUrl}?page=manager`,
-      "/manager": `${webAppUrl}?page=manager`,
-      "/operations": `${webAppUrl}?page=manager`,
-      "/employee": `${webAppUrl}?page=employee`,
-      "/workbench": `${webAppUrl}?page=employee`,
-      "/app": `${webAppUrl}?page=employee`,
-      "/ai-assistant": `${webAppUrl}?page=ai-assistant`,
-      "/insights": `${webAppUrl}?page=ai-assistant`,
-      "/assistant": `${webAppUrl}?page=ai-assistant`,
-      "/admin": `${webAppUrl}?page=admin`,
-      "/settings": `${webAppUrl}?page=admin`,
-      "/guide": `${webAppUrl}?page=guide`,
-      "/docs": `${webAppUrl}?page=guide`,
-      "/sheet": sheetUrl,
-      "/spreadsheet": sheetUrl,
-    };
+    if (pathname.startsWith("/api/")) {
+      return handleBrowserApiRoute(pathname, request, env);
+    }
 
-    if (request.method === "GET" && redirectRoutes[pathname]) {
-      return redirectResponse(redirectRoutes[pathname]);
+    if (request.method === "GET" && (pathname === "/sheet" || pathname === "/spreadsheet")) {
+      return redirectResponse(sheetUrl);
+    }
+
+    if (request.method === "GET" && ASSET_PAGE_ROUTES[pathname]) {
+      if (env.ASSETS) {
+        const assetUrl = new URL(url.toString());
+        assetUrl.pathname = ASSET_PAGE_ROUTES[pathname];
+        const assetResp = await env.ASSETS.fetch(new Request(assetUrl.toString(), { method: "GET", headers: request.headers }));
+        if (assetResp.ok) {
+          const headers = new Headers(assetResp.headers);
+          headers.set("Cache-Control", "no-store");
+          return new Response(assetResp.body, { status: assetResp.status, headers });
+        }
+      }
+      const fallbackPage = ASSET_PAGE_ROUTES[pathname].replace(/^\//, "").replace(/\.html$/, "");
+      return redirectResponse(`${webAppUrl}?page=${fallbackPage}`);
     }
 
     if (request.method === "GET" && pathname === "/" && wantsHtml) {
@@ -489,7 +626,7 @@ export default {
     }
 
     if (request.method === "GET" && ["/v1/ai/query", "/v1/ai/report", "/v1/ai/test"].includes(pathname)) {
-      const uiTarget = pathname === "/v1/ai/test" ? `${webAppUrl}?page=admin` : `${webAppUrl}?page=ai-assistant`;
+      const uiTarget = pathname === "/v1/ai/test" ? `${url.origin}/admin` : `${url.origin}/ai-assistant`;
       if (wantsHtml) {
         return redirectResponse(uiTarget);
       }
@@ -501,6 +638,13 @@ export default {
         },
         405
       );
+    }
+
+    if (request.method === "GET" && env.ASSETS) {
+      const assetResp = await env.ASSETS.fetch(request);
+      if (assetResp.ok) {
+        return assetResp;
+      }
     }
 
     if (request.method !== "POST" || !["/v1/ai/query", "/v1/ai/report", "/v1/ai/test"].includes(pathname)) {

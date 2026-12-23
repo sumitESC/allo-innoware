@@ -101,6 +101,11 @@ window.AlloApiClient = (function () {
       var demoEm = getDemoEmail();
       if (demoEm) body.demo_session_email = demoEm;
     }
+    try {
+      if (window.sessionStorage.getItem(SIGNED_OUT_KEY) === "1") {
+        body.explicit_signed_out = true;
+      }
+    } catch (_eSo) {}
 
     if (lockKey) activeLocks[lockKey] = true;
     if (opts.buttonEl) {

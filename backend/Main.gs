@@ -539,6 +539,151 @@ function doGet(e) {
   return renderPage_(page, "Allo Innoware Operations Platform", "WEBAPP");
 }
 
+function bytesToHexBridge_(bytes) {
+  var hex = [];
+  for (var i = 0; i < bytes.length; i++) {
+    var b = bytes[i];
+    if (b < 0) b += 256;
+    var h = b.toString(16);
+    if (h.length === 1) h = "0" + h;
+    hex.push(h);
+  }
+  return hex.join("");
+}
+
+function constantTimeEqualsBridge_(a, b) {
+  var sa = String(a || "").trim().toLowerCase();
+  var sb = String(b || "").trim().toLowerCase();
+  if (!sa || sa.length !== sb.length) return false;
+  var diff = 0;
+  for (var i = 0; i < sa.length; i++) {
+    diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function verifyGasRpcBridge_(envelope) {
+  var secret = ConfigService.getScriptProp("AI_GATEWAY_SIGNING_SECRET", "");
+  if (!secret) return { ok: false, error: "CONFIG_ERROR: Gateway signing secret not configured." };
+  var ts = Number(envelope && envelope.ts);
+  var nonce = String((envelope && envelope.nonce) || "").trim();
+  var method = String((envelope && envelope.rpc_method) || "").trim();
+  var payloadJson = String((envelope && envelope.payload_json) !== undefined ? envelope.payload_json : "{}");
+  var sig = String((envelope && envelope.sig) || "").trim();
+
+  if (!nonce || !/^[A-Za-z0-9_.:-]{6,96}$/.test(nonce) || !method || !sig || !isFinite(ts)) {
+    return { ok: false, error: "UNAUTHORIZED: Malformed RPC bridge authentication metadata." };
+  }
+  var nowMs = new Date().getTime();
+  if (Math.abs(nowMs - ts) > 300000) {
+    return { ok: false, error: "UNAUTHORIZED: Expired RPC bridge timestamp." };
+  }
+  var cache = CacheService.getScriptCache();
+  var cacheKey = "RPC_NONCE_" + nonce;
+  if (cache.get(cacheKey)) {
+    return { ok: false, error: "UNAUTHORIZED: Duplicate RPC nonce rejected." };
+  }
+  var canonical = String(ts) + "." + nonce + "." + method + "." + payloadJson;
+  var expected = bytesToHexBridge_(Utilities.computeHmacSha256Signature(canonical, secret));
+  if (!constantTimeEqualsBridge_(expected, sig)) {
+    return { ok: false, error: "UNAUTHORIZED: Invalid RPC bridge signature." };
+  }
+  cache.put(cacheKey, "1", 300);
+  return { ok: true, method: method, payloadJson: payloadJson };
+}
+
+function getRpcDispatchMap_() {
+  return {
+    apiGetCurrentUser: apiGetCurrentUser,
+    apiGetUserPermissions: apiGetUserPermissions,
+    apiVerifySupabaseSession: apiVerifySupabaseSession,
+    apiGetSessionDirectory: apiGetSessionDirectory,
+    apiSupabaseStatus: apiSupabaseStatus,
+    apiSupabaseLogin: apiSupabaseLogin,
+    apiSupabaseSignup: apiSupabaseSignup,
+    apiGetMyTasks: apiGetMyTasks,
+    apiGetMyTaskHistory: apiGetMyTaskHistory,
+    apiSubmitCompletion: apiSubmitCompletion,
+    apiGetManagerDashboard: apiGetManagerDashboard,
+    apiGetPendingReviews: apiGetPendingReviews,
+    apiAcknowledgeIssue: apiAcknowledgeIssue,
+    apiGetEscalationHistory: apiGetEscalationHistory,
+    apiGetSystemHealth: apiGetSystemHealth,
+    apiGetConfiguration: apiGetConfiguration,
+    apiUpdateConfiguration: apiUpdateConfiguration,
+    apiSaveTaskRule: apiSaveTaskRule,
+    apiSaveUser: apiSaveUser,
+    apiSaveHoliday: apiSaveHoliday,
+    apiDeactivateUser: apiDeactivateUser,
+    apiReassignEmployeeTasks: apiReassignEmployeeTasks,
+    apiRequestException: apiRequestException,
+    apiUploadEvidence: apiUploadEvidence,
+    apiGetEvidenceForCycle: apiGetEvidenceForCycle,
+    apiDecideException: apiDecideException,
+    apiGetPendingExceptions: apiGetPendingExceptions,
+    apiGetOperationsAnalytics: apiGetOperationsAnalytics,
+    apiVerifyBackupIntegrity: apiVerifyBackupIntegrity,
+    apiTestBackupRestore: apiTestBackupRestore,
+    apiSendDailyManagerDigest: apiSendDailyManagerDigest,
+    apiRunSystemCheck: apiRunSystemCheck,
+    apiRunSchedulerNow: apiRunSchedulerNow,
+    apiReconcileNotification: apiReconcileNotification,
+    apiCreateBackup: apiCreateBackup,
+    apiRunTestSuite: apiRunTestSuite,
+    apiAskManagerAssistant: apiAskManagerAssistant,
+    apiGenerateDailyReport: apiGenerateDailyReport,
+    apiGenerateWeeklyReport: apiGenerateWeeklyReport,
+    apiGetAIProviderStatus: apiGetAIProviderStatus,
+    apiGetAIUsage: apiGetAIUsage,
+    apiTestAIProvider: apiTestAIProvider,
+    apiRunAssistantWorkflow: apiRunAssistantWorkflow,
+    apiLogClientActivity: apiLogClientActivity,
+    apiGetDeviceActivity: apiGetDeviceActivity,
+    apiSeedEvaluatorDemo: apiSeedEvaluatorDemo,
+    apiRunFullAutoSetup: apiRunFullAutoSetup
+  };
+}
+
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var raw = (e && e.postData && e.postData.contents) ? String(e.postData.contents) : "{}";
+    var envelope = JSON.parse(raw);
+    var auth = verifyGasRpcBridge_(envelope);
+    if (!auth.ok) {
+      return jsonOut_({ success: false, request_id: "RPC-AUTH", data: {}, message: "", error: auth.error });
+    }
+    var map = getRpcDispatchMap_();
+    var fn = map[auth.method];
+    if (typeof fn !== "function") {
+      return jsonOut_({ success: false, request_id: "RPC-METHOD", data: {}, message: "", error: "NOT_FOUND: Unsupported RPC method." });
+    }
+    var reqObj = JSON.parse(auth.payloadJson || "{}");
+    if (!reqObj || typeof reqObj !== "object" || Array.isArray(reqObj)) {
+      reqObj = {};
+    }
+    if (!reqObj.supabase_token && !reqObj.demo_session_email && !reqObj.explicit_signed_out) {
+      var activeEmail = "";
+      try { activeEmail = Session.getActiveUser().getEmail() || ""; } catch (_se) {}
+      if (!activeEmail && ConfigService.isInterviewerDemoAllowed()) {
+        reqObj.demo_session_email = ConfigService.getTestEmail();
+      }
+    }
+    return jsonOut_(fn(reqObj));
+  } catch (err) {
+    return jsonOut_({
+      success: false,
+      request_id: "RPC-ERR",
+      data: {},
+      message: "",
+      error: err && err.message ? String(err.message) : "RPC execution error."
+    });
+  }
+}
+
 function openWorkbenchSidebar() {
   var html = renderPage_("employee", "Employee Workbench", "SHEET_UI").setWidth(420);
   SpreadsheetApp.getUi().showSidebar(html);

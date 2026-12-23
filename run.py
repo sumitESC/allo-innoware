@@ -260,6 +260,7 @@ def cmd_preview(port, host):
 
 
 def cmd_deploy_cf():
+    cmd_build()
     env = load_env_file()
     for req in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "GROQ_API_KEY", "GEMINI_API_KEY", "INTERNAL_GATEWAY_SECRET"):
         if not env.get(req):
