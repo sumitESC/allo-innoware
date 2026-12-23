@@ -7,7 +7,7 @@
   - `backend/` — Modular Google Apps Script backend (`Main.gs`, `api/`, `services/`, `repositories/`, `security/`, `automation/`, `testing/`).
   - `cloudflare/` — Live Cloudflare Workers AI Gateway (`allo-ai-gateway`) with `GatewayGuardDO` Durable Object, HMAC-SHA256 verification, Groq (`openai/gpt-oss-20b`), Gemini (`gemini-3.5-flash-lite`), optional Hugging Face isolation, and bidirectional fallback.
   - `scripts/` — Build (`build.js`) and secret/syntax validator (`validate.js`).
-  - `tests/` — 59-case unit suite (`run-suite.js`), 14-case live AI gateway suite (`run-ai-tests.js`), and multi-viewport Playwright QA (`visual-qa.py`).
+  - `tests/` — 60-case unit suite (`run-suite.js`), 14-case live AI gateway suite (`run-ai-tests.js`), and multi-viewport Playwright QA (`visual-qa.py`).
   - `supabase/` — Idempotent Postgres telemetry schema (`schema.sql`) for `app_device_sessions` and `app_activity_logs`.
   - `docs/` — 13 technical, research, professional-firm, operational, security, SLA, and evaluation guides.
 
@@ -28,7 +28,7 @@
 
 ## 3. Verification Status Snapshot
 - **Build & Secret Scan**: PASS (`73` Apps Script files packaged into `dist/gas/`, `86` core files verified, `0` leaked secrets).
-- **Automated Engineering Suite (`TC-01..TC-59`)**: `59/59 PASS` under deterministic `MockClock` + `MockEmailProvider` + `MockAIProvider` (covering signed Apps Script `doPost` RPC bridge for iPhone/Cloudflare UI, Apps Script `Date`/timezone parsing, single-click `setupAllAutomated`, live Sheets `COUNTIF`/`COUNTIFS` dashboard formulas, installable `handleSpreadsheetEdit` single-point in-sheet completion, live Supabase `ES256` GoTrue verification, floating Ops Assistant workflow execution, device/activity telemetry, interviewer no-login mode, unauthorized login blocking, and idempotent evaluator demo dataset seeding).
+- **Automated Engineering Suite (`TC-01..TC-60`)**: `60/60 PASS` under deterministic `MockClock` + `MockEmailProvider` + `MockAIProvider` (covering 1-step natural-language chatbot completion, DO read cache & async telemetry, signed Apps Script `doPost` RPC bridge for iPhone/Cloudflare UI, Apps Script `Date`/timezone parsing, single-click `setupAllAutomated`, live Sheets `COUNTIF`/`COUNTIFS` dashboard formulas, installable `handleSpreadsheetEdit` single-point in-sheet completion, live Supabase `ES256` GoTrue verification, device/activity telemetry, interviewer no-login mode, unauthorized login blocking, and idempotent evaluator demo dataset seeding).
 - **Live AI & Cloudflare Suite (`AI-01..AI-14`)**: `14/14 PASS` against live Cloudflare Worker + Groq + Gemini.
 - **Playwright Responsive Visual QA**: `10/10 PASS` (`0` console errors, `0` error banners, `0` horizontal overflow across `1440x900` and `390x844` on all 5 pages including `guide.html`, uniform button height verification, floating assistant completion flow, and telemetry inspector checks).
 - **Static Security Audit**: `0` SAST findings, `0` leaked secrets across source and build bundles.

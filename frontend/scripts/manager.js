@@ -12,27 +12,37 @@ window.ManagerDashboard = (function () {
       _state.searchText = q;
       renderTable();
     });
-    AlloApiClient.invoke("apiGetCurrentUser", {}).then(function (uRes) {
-      AlloApp.hydrateTopBar(uRes.data, { testMode: true, timezone: "Asia/Kolkata" });
-    }).catch(function () {});
+    var cached = AlloApiClient.readCache ? AlloApiClient.readCache("mgr_dashboard") : null;
+    if (cached) {
+      applyDashboardData(cached);
+    }
     loadDashboard();
+  }
+
+  function applyDashboardData(d) {
+    if (d.user) {
+      AlloApp.hydrateTopBar(d.user, { testMode: d.testMode !== false, timezone: d.timezone || "Asia/Kolkata" });
+    }
+    _state.cycles = d.cycles || [];
+
+    var alerts = _state.cycles
+      .filter(function (c) { return c.Operational_State === "OVERDUE" || c.Manager_Acknowledgement_Status === "PENDING"; })
+      .map(function (c) { return { title: c.Task_Name, subtitle: c.Assigned_Employee_Email + " · " + c.Cycle_ID, status: c.Operational_State }; });
+    AlloApp.setAlerts(alerts);
+
+    renderSummary(d.summary || {});
+    if (d.analytics) renderAnalytics(d.analytics);
+    populateEmployeeFilter(_state.cycles);
+    renderEmployeePerf(d.employeePerformance || []);
+    renderTable();
   }
 
   function loadDashboard() {
     AlloApiClient.invoke("apiGetManagerDashboard", { filters: {} })
       .then(function (res) {
         var d = res.data || {};
-        _state.cycles = d.cycles || [];
-
-        var alerts = _state.cycles
-          .filter(function (c) { return c.Operational_State === "OVERDUE" || c.Manager_Acknowledgement_Status === "PENDING"; })
-          .map(function (c) { return { title: c.Task_Name, subtitle: c.Assigned_Employee_Email + " · " + c.Cycle_ID, status: c.Operational_State }; });
-        AlloApp.setAlerts(alerts);
-
-        renderSummary(d.summary || {});
-        populateEmployeeFilter(_state.cycles);
-        renderEmployeePerf(d.employeePerformance || []);
-        renderTable();
+        if (AlloApiClient.writeCache) AlloApiClient.writeCache("mgr_dashboard", d);
+        applyDashboardData(d);
       })
       .catch(function (err) {
         var msg = String(err.message || err || "");
@@ -46,12 +56,6 @@ window.ManagerDashboard = (function () {
         }
         AlloUiState.showNotice("Unable to load operations dashboard: " + msg, "error");
       });
-
-    AlloApiClient.invoke("apiGetOperationsAnalytics", {})
-      .then(function (aRes) {
-        renderAnalytics(aRes.data || {});
-      })
-      .catch(function () {});
   }
 
   function renderAnalytics(a) {
@@ -254,6 +258,7 @@ window.ManagerDashboard = (function () {
 
   return {
     init: init,
+    reload: loadDashboard,
     setStatusFilter: setStatusFilter,
     setEmployeeFilter: setEmployeeFilter,
     openDrawer: openDrawer,

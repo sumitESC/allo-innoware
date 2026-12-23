@@ -1122,6 +1122,42 @@ tc("TC-59", "Signed Apps Script doPost RPC bridge verifies HMAC, rejects replays
   assert.strictEqual(subRes.data.cycle.Cycle_Status, "COMPLETED");
 });
 
+tc("TC-60", "Chatbot handles natural task aliases/tickets in 1 step without blocking telemetry & dashboard bundles analytics", () => {
+  let sbCalls = 0;
+  const h = setupEnv({
+    urlFetchImpl: () => {
+      sbCalls++;
+      return { getResponseCode: () => 201, getContentText: () => "" };
+    }
+  });
+  const { ctx } = h;
+  h.setActiveEmail("imkussumit@gmail.com");
+
+  const oneShot = ctx.apiRunAssistantWorkflow({
+    request_id: "REQ-TC60-1",
+    message: "Complete 7 day task with ticket TKT9910"
+  });
+  assert.strictEqual(oneShot.success, true, oneShot.error);
+  assert.strictEqual(oneShot.data.status, "COMPLETED");
+  assert.strictEqual(oneShot.data.data.cycle.Ticket_ID, "TKT9910");
+  assert.strictEqual(oneShot.data.refreshView, true);
+  assert.strictEqual(sbCalls, 0, "Interactive assistant workflow must not block on synchronous Supabase HTTP");
+
+  const dailyShot = ctx.apiRunAssistantWorkflow({
+    request_id: "REQ-TC60-2",
+    message: "Confirm daily update shared on WhatsApp"
+  });
+  assert.strictEqual(dailyShot.success, true, dailyShot.error);
+  assert.strictEqual(dailyShot.data.status, "COMPLETED");
+  assert.strictEqual(dailyShot.data.data.cycle.Cycle_Status, "COMPLETED");
+  assert.strictEqual(dailyShot.data.data.cycle.Daily_Confirmation, "TRUE");
+
+  const dash = ctx.apiGetManagerDashboard({ request_id: "REQ-TC60-DASH" });
+  assert.strictEqual(dash.success, true, dash.error);
+  assert(dash.data.user && dash.data.user.email === "imkussumit@gmail.com");
+  assert(dash.data.analytics && typeof dash.data.analytics.onTimeCompletionRatePct === "number");
+});
+
 function main() {
   let passed = 0;
   let failed = 0;

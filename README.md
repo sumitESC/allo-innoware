@@ -52,7 +52,7 @@ allo-innoware/
 |-- huggingface-space/  Optional isolated Qwen inference service for experimental text analysis
 |-- supabase/           Postgres device & activity telemetry schema with service-role RLS
 |-- scripts/            Build bundler (dist/gas & dist/preview), static secret validator & local server
-|-- tests/              59-case unit/engineering suite, 14-case live AI suite & Playwright visual QA
+|-- tests/              60-case unit/engineering suite, 14-case live AI suite & Playwright visual QA
 |-- docs/               Architecture, data dictionary, security model, SLA policy & user guides
 |-- run.py              Unified CLI runner for build, test, QA, preview & deployment
 ```
@@ -65,7 +65,7 @@ allo-innoware/
 |---|---|
 | `python run.py env-check` | Inspect `.env` configuration keys and `clasp` login state (redacts all secrets). |
 | `python run.py build` | Bundle `backend/` and `frontend/` into `dist/gas/` + `dist/preview/` and scan for secret leaks. |
-| `python run.py test` | Run the `TC-01..TC-59` deterministic Apps Script VM engineering & exception suite. |
+| `python run.py test` | Run the `TC-01..TC-60` deterministic Apps Script VM engineering & exception suite. |
 | `python run.py test-ai` | Execute `AI-01..AI-14` live authenticated tests against Cloudflare, Groq, Gemini, and Hugging Face. |
 | `python run.py qa` | Run Playwright UI, overflow, dock alignment, and workflow checks across desktop (`1440px`) and mobile (`390px`). |
 | `python run.py preview` | Restart the local backend + UI preview server with LAN IP output for iPhone testing. |
@@ -89,7 +89,7 @@ allo-innoware/
 
 ## Verification & Documentation
 
-- **Engineering Unit Tests:** `59 / 59 PASSED` (`TC-01..TC-59`)
+- **Engineering Unit Tests:** `60 / 60 PASSED` (`TC-01..TC-60`)
 - **Live AI Gateway Tests:** `14 / 14 PASSED` (`AI-01..AI-14`)
 - **Static & Security Audit:** `0` secret leaks, `0` Node-in-GAS violations, `0` SAST findings
 - **Responsive UI QA:** `10 / 10 PASSED` across Desktop (`1440x900`) and Mobile (`390x844`)

@@ -32,9 +32,14 @@ var AssistantService = (function () {
         return { cycle: accessible[k], candidates: accessible };
       }
     }
-    if (lower.indexOf("daily") !== -1 || lower.indexOf("whatsapp") !== -1) {
-      var daily = accessible.filter(function (c) { return c.Task_Name.toLowerCase().indexOf("daily") !== -1; });
-      if (daily.length === 1) return { cycle: daily[0], candidates: accessible };
+    var aliasTaskId = "";
+    if (/\b(daily|whatsapp|operations update)\b/.test(lower)) aliasTaskId = "TASK-001";
+    else if (/\b(task\s*a|7\s*-?\s*day|weekly\s*portal)\b/.test(lower)) aliasTaskId = "TASK-002";
+    else if (/\b(task\s*b|15\s*-?\s*day|biweekly)\b/.test(lower)) aliasTaskId = "TASK-003";
+    else if (/\b(task\s*c|30\s*-?\s*day|monthly)\b/.test(lower)) aliasTaskId = "TASK-004";
+    if (aliasTaskId) {
+      var aliasMatches = accessible.filter(function (c) { return c.Task_ID === aliasTaskId; });
+      if (aliasMatches.length >= 1) return { cycle: aliasMatches[0], candidates: accessible };
     }
     if (accessible.length === 1) {
       return { cycle: accessible[0], candidates: accessible };
@@ -52,7 +57,7 @@ var AssistantService = (function () {
     if (/(\bclose all\b|\bcomplete all\b|\bmark all\b|\bapprove all\b)/i.test(low)) {
       return "REJECT_BULK";
     }
-    if (/^(open|go to|navigate)\s+(workbench|employee|operations|manager|insights|ai|settings|admin)/i.test(low)) {
+    if (/^(open|go to|navigate|switch to)\s+(workbench|employee|operations|manager|dashboard|insights|ai|settings|admin|guide)/i.test(low)) {
       return "NAVIGATE";
     }
     if (/\b(auto setup|auto-setup|setup all|full setup|automate everything|install trigger)\b/i.test(low)) {
@@ -61,10 +66,10 @@ var AssistantService = (function () {
     if (/\b(run scheduler|process tasks|trigger scheduler)\b/i.test(low)) {
       return "RUN_SCHEDULER";
     }
-    if (/\b(health check|system health|run check)\b/i.test(low)) {
+    if (/\b(health check|system health|run check|health)\b/i.test(low)) {
       return "SYSTEM_HEALTH_CHECK";
     }
-    if (/\b(create backup|backup now|take backup)\b/i.test(low)) {
+    if (/\b(create backup|backup now|take backup|backup)\b/i.test(low)) {
       return "CREATE_BACKUP";
     }
     if (/\b(seed demo|seed evaluator|load demo data|sample data)\b/i.test(low)) {
@@ -73,7 +78,7 @@ var AssistantService = (function () {
     if (/\b(device|tester|who opened|usage log|activity log)\b/i.test(low)) {
       return "DEVICE_ACTIVITY_SUMMARY";
     }
-    if (/\b(acknowledge|ack issue|review issue|log review)\b/i.test(low)) {
+    if (/\b(acknowledge|ack issue|review issue|log review|ack\b)\b/i.test(low)) {
       return "ACKNOWLEDGE_ISSUE";
     }
     if (/\b(request extension|extend|extension)\b/i.test(low)) {
@@ -82,13 +87,13 @@ var AssistantService = (function () {
     if (/\b(block|blocked|blocker)\b/i.test(low)) {
       return "REPORT_BLOCKER";
     }
-    if (/\b(complete|submit|finish|done|confirm daily|close task|close cycle|mark completed)\b/i.test(low)) {
+    if (/\b(complete|submit|finish|done|confirm|whatsapp|shared update|close task|close cycle|mark completed|task\s*[abc]|portal task)\b/i.test(low)) {
       return "COMPLETE_TASK";
     }
-    if (/\b(my tasks|open tasks|what.*my tasks|pending tasks|list tasks)\b/i.test(low)) {
+    if (/\b(my tasks|open tasks|what.*my tasks|pending tasks|list tasks|show tasks|show pending|open cycles|my work|what is due)\b/i.test(low)) {
       return "LIST_MY_TASKS";
     }
-    if (/\b(team status|manager summary|overdue|escalation|summary|report|why|bottleneck|analyze)\b/i.test(low)) {
+    if (/\b(team status|manager summary|overdue|escalation|summary|report|why|bottleneck|analyze|status|dashboard)\b/i.test(low)) {
       return (actor.role === "EMPLOYEE" && /\bmy\b/i.test(low)) ? "LIST_MY_TASKS" : "ASK_AI_INSIGHTS";
     }
     return "HELP";
@@ -121,9 +126,10 @@ var AssistantService = (function () {
       if (intent === "NAVIGATE") {
         var lowNav = msg.toLowerCase();
         var targetPage = "employee";
-        if (lowNav.indexOf("operation") !== -1 || lowNav.indexOf("manager") !== -1) targetPage = "manager";
+        if (lowNav.indexOf("operation") !== -1 || lowNav.indexOf("manager") !== -1 || lowNav.indexOf("dashboard") !== -1) targetPage = "manager";
         else if (lowNav.indexOf("insight") !== -1 || lowNav.indexOf("ai") !== -1) targetPage = "ai-assistant";
         else if (lowNav.indexOf("setting") !== -1 || lowNav.indexOf("admin") !== -1) targetPage = "admin";
+        else if (lowNav.indexOf("guide") !== -1) targetPage = "guide";
         steps.push(buildStep(2, "Resolve target route", "done", targetPage));
         response.navigateTo = targetPage;
         response.reply = "Opening " + targetPage + ".";
@@ -169,12 +175,21 @@ var AssistantService = (function () {
         var reqProof = task.Required_Proof_Type || "TICKET_ID";
         var ticketId = HtmlSanitizer.sanitizePlainText(reqObj.ticket_id || "", 64);
         if (!ticketId && reqProof === "TICKET_ID") {
-          var tktMatches = msg.match(/\b([A-Z]{2,10}(?:-[A-Z0-9]+)+)\b/gi) || [];
-          for (var tm = 0; tm < tktMatches.length; tm++) {
-            var cand = String(tktMatches[tm]).toUpperCase();
-            if (cand.indexOf("TASK-") !== 0 && /\d/.test(cand)) {
-              ticketId = cand;
-              break;
+          var tktKw = msg.match(/\b(?:ticket(?:\s*id)?|tkt|#)\s*[:#-]?\s*([A-Za-z0-9][A-Za-z0-9._\-\/#]{1,32})\b/i);
+          if (tktKw && tktKw[1]) {
+            var kwCand = String(tktKw[1]).toUpperCase();
+            if (kwCand.indexOf("TASK-") !== 0 && kwCand.indexOf("WITH") !== 0 && /\d/.test(kwCand)) {
+              ticketId = kwCand;
+            }
+          }
+          if (!ticketId) {
+            var tktMatches = msg.match(/\b([A-Za-z]{2,10}[-_]?\d+[A-Za-z0-9_-]*)\b/g) || [];
+            for (var tm = 0; tm < tktMatches.length; tm++) {
+              var cand = String(tktMatches[tm]).toUpperCase();
+              if (cand.indexOf("TASK-") !== 0 && cand.indexOf("CYCLE-") !== 0 && /\d/.test(cand)) {
+                ticketId = cand;
+                break;
+              }
             }
           }
         }
@@ -367,7 +382,8 @@ var AssistantService = (function () {
           action_type: "ASSISTANT_TASK",
           target_id: (response.data && response.data.cycle && response.data.cycle.Cycle_ID) || intent,
           status: response.status === "NEEDS_INPUT" ? "PENDING_INPUT" : "SUCCESS",
-          details: intent + ": " + String(response.reply || "").slice(0, 140)
+          details: intent + ": " + String(response.reply || "").slice(0, 140),
+          skipSupabaseSync: true
         }, actor);
       } catch (_te) {}
 

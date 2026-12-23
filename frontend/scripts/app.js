@@ -87,6 +87,7 @@ window.AlloApp = (function () {
   }
 
   function switchPreviewUser(email) {
+    if (AlloApiClient.clearReadCache) AlloApiClient.clearReadCache();
     AlloApiClient.setSupabaseToken("");
     AlloApiClient.setDemoEmail(email);
     if (!AlloApiClient.isHttpPreviewRuntime()) {
@@ -155,6 +156,7 @@ window.AlloApp = (function () {
   }
 
   function useDemoWithoutLogin() {
+    if (AlloApiClient.clearReadCache) AlloApiClient.clearReadCache();
     AlloApiClient.setExplicitSignedOut(false);
     var boot = window.ALLO_BOOT_CONFIG || {};
     if (boot.defaultDemoEmail) {
@@ -336,6 +338,7 @@ window.AlloApp = (function () {
   }
 
   function signOut() {
+    if (AlloApiClient.clearReadCache) AlloApiClient.clearReadCache();
     AlloApiClient.setExplicitSignedOut(true);
     if (AlloApiClient.isHttpPreviewRuntime()) {
       fetch("/api/__auth/logout", { method: "POST" })

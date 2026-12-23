@@ -102,6 +102,32 @@ window.AlloAssistantWidget = (function () {
     box.scrollTop = box.scrollHeight;
   }
 
+  function setButtonsDisabled(disabled) {
+    document.querySelectorAll(".chatbot-quick button, .assistant-options button").forEach(function (b) {
+      b.disabled = Boolean(disabled);
+    });
+  }
+
+  function showThinkingBubble(label) {
+    removeThinkingBubble();
+    var box = document.getElementById("assistantMessages");
+    if (!box) return;
+    var wrap = document.createElement("div");
+    wrap.id = "assistantThinkingBubble";
+    wrap.className = "assistant-msg";
+    wrap.innerHTML =
+      '<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);">' +
+      '<span class="spinner"></span><span>' + AlloUiState.escapeHtml(label || "Working on task...") + "</span>" +
+      "</div>";
+    box.appendChild(wrap);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function removeThinkingBubble() {
+    var existing = document.getElementById("assistantThinkingBubble");
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+  }
+
   function invokeWorkflow(payload, userDisplay) {
     if (userDisplay) appendUserMessage(userDisplay);
     var body = Object.assign({}, payload, {
@@ -109,8 +135,12 @@ window.AlloAssistantWidget = (function () {
       device: AlloApp.getDeviceMetadata ? AlloApp.getDeviceMetadata() : {}
     });
     var btn = document.getElementById("btnSendAssistant");
+    setButtonsDisabled(true);
+    showThinkingBubble("Executing task...");
     AlloApiClient.invoke("apiRunAssistantWorkflow", body, { buttonEl: btn, loadingText: "" })
       .then(function (res) {
+        removeThinkingBubble();
+        setButtonsDisabled(false);
         var d = res.data || {};
         setFocusState(d.needsInput || null);
         appendBotMessage(d);
@@ -119,12 +149,17 @@ window.AlloAssistantWidget = (function () {
           return;
         }
         if (d.refreshView) {
-          if (window.EmployeeWorkbench && EmployeeWorkbench.init) EmployeeWorkbench.init();
-          if (window.ManagerDashboard && ManagerDashboard.init) ManagerDashboard.init();
+          AlloApiClient.clearReadCache();
+          if (window.EmployeeWorkbench && EmployeeWorkbench.reload) EmployeeWorkbench.reload();
+          else if (window.EmployeeWorkbench && EmployeeWorkbench.init) EmployeeWorkbench.init();
+          if (window.ManagerDashboard && ManagerDashboard.reload) ManagerDashboard.reload();
+          else if (window.ManagerDashboard && ManagerDashboard.init) ManagerDashboard.init();
           if (window.AdminConsoleView && AdminConsoleView.refreshAll) AdminConsoleView.refreshAll();
         }
       })
       .catch(function (err) {
+        removeThinkingBubble();
+        setButtonsDisabled(false);
         setFocusState(null);
         appendBotMessage({ reply: "Error: " + err.message, steps: [] });
       });
@@ -146,6 +181,10 @@ window.AlloAssistantWidget = (function () {
     }, opt.label);
   }
 
+  function looksLikeNewCommand(text) {
+    return /^(cancel|stop|never\s*mind|reset|help|show|list|open|go\s+to|navigate|which|what|run|check|acknowledge|ack|complete|finish|mark|confirm|overdue|health|devices|backup|seed)\b/i.test(text);
+  }
+
   function handleSubmit(ev) {
     ev.preventDefault();
     var inp = document.getElementById("assistantInput");
@@ -153,7 +192,15 @@ window.AlloAssistantWidget = (function () {
     if (!txt) return;
     if (inp) inp.value = "";
 
-    if (_pendingInput) {
+    if (/^(cancel|stop|never\s*mind|reset)$/i.test(txt)) {
+      if (_pendingInput) {
+        appendUserMessage(txt);
+        cancelFocus();
+        return;
+      }
+    }
+
+    if (_pendingInput && !looksLikeNewCommand(txt)) {
       var payload = {
         action: _pendingInput.action,
         cycle_id: _pendingInput.cycle_id
@@ -163,6 +210,9 @@ window.AlloAssistantWidget = (function () {
       return;
     }
 
+    if (_pendingInput) {
+      setFocusState(null);
+    }
     invokeWorkflow({ message: txt }, txt);
   }
 

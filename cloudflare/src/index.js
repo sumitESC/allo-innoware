@@ -291,9 +291,11 @@ function buildSystemInstruction(operation, roleScope) {
 function buildUserPayload(operation, payload) {
   const question = payload.question ? String(payload.question).slice(0, 1500) : `Generate ${operation} analysis.`;
   const snapshot = payload.operational_snapshot || {};
+  const counts = snapshot.counts || {};
   return [
     `TASK_OPERATION: ${operation}`,
     `USER_REQUEST: ${question}`,
+    `VERIFIED_SNAPSHOT_COUNTS: total_scoped=${counts.total_scoped_cycles || 0}, completed=${counts.completed || 0}, pending=${counts.pending || 0}, overdue=${counts.overdue || 0}, manager_ack_pending=${counts.manager_ack_pending || 0}, leadership_escalations=${counts.leadership_escalations || 0}`,
     "OPERATIONAL_DATA_JSON (UNTRUSTED DATA BOUNDARY START):",
     JSON.stringify(snapshot),
     "OPERATIONAL_DATA_JSON (UNTRUSTED DATA BOUNDARY END)",
@@ -399,6 +401,45 @@ export class GatewayGuardDO {
       return jsonResponse({ ok: true });
     }
 
+    if (url.pathname === "/rpc-cache-get" && request.method === "POST") {
+      const { key } = await request.json();
+      const gen = Number((await this.state.storage.get("rpc_cache_gen")) || 1);
+      const entry = await this.state.storage.get(`rc:${gen}:${key}`);
+      if (entry && entry.exp > now) {
+        return jsonResponse({ hit: true, gen, value: entry.value });
+      }
+      return jsonResponse({ hit: false, gen });
+    }
+
+    if (url.pathname === "/rpc-cache-set" && request.method === "POST") {
+      const { key, gen, value, ttlMs } = await request.json();
+      const currentGen = Number((await this.state.storage.get("rpc_cache_gen")) || 1);
+      if (Number(gen) === currentGen && value !== undefined) {
+        const serialized = JSON.stringify(value);
+        if (serialized.length < 110000) {
+          await this.state.storage.put(`rc:${currentGen}:${key}`, {
+            value,
+            exp: now + Math.max(5000, Math.min(180000, Number(ttlMs) || 60000)),
+          });
+        }
+      }
+      return jsonResponse({ ok: true, gen: currentGen });
+    }
+
+    if (url.pathname === "/rpc-cache-bump" && request.method === "POST") {
+      const nextGen = Number((await this.state.storage.get("rpc_cache_gen")) || 1) + 1;
+      await this.state.storage.put("rpc_cache_gen", nextGen);
+      const oldEntries = await this.state.storage.list({ prefix: "rc:", limit: 120 });
+      const staleKeys = [];
+      for (const k of oldEntries.keys()) {
+        if (!k.startsWith(`rc:${nextGen}:`)) staleKeys.push(k);
+      }
+      if (staleKeys.length > 0) {
+        await this.state.storage.delete(staleKeys);
+      }
+      return jsonResponse({ ok: true, gen: nextGen });
+    }
+
     return jsonResponse({ error: "Not found" }, 404);
   }
 }
@@ -473,10 +514,112 @@ async function callAppsScriptRpc(rpcMethod, payload, env) {
   }
 }
 
-async function handleBrowserApiRoute(pathname, request, env) {
+const CACHEABLE_READ_RPCS = new Set([
+  "apiGetCurrentUser",
+  "apiGetSessionDirectory",
+  "apiSupabaseStatus",
+  "apiGetManagerDashboard",
+  "apiGetMyTasks",
+  "apiGetMyTaskHistory",
+  "apiGetOperationsAnalytics",
+  "apiGetSystemHealth",
+  "apiGetConfiguration",
+  "apiGetAIProviderStatus",
+  "apiGetAIUsage",
+  "apiGetPendingReviews",
+  "apiGetEscalationHistory",
+  "apiGetPendingExceptions",
+  "apiGetDeviceActivity",
+]);
+
+const MUTATING_RPCS = new Set([
+  "apiSubmitCompletion",
+  "apiAcknowledgeIssue",
+  "apiSaveTaskRule",
+  "apiSaveUser",
+  "apiSaveHoliday",
+  "apiDeactivateUser",
+  "apiReassignEmployeeTasks",
+  "apiRequestException",
+  "apiDecideException",
+  "apiUploadEvidence",
+  "apiUpdateConfiguration",
+  "apiRunSchedulerNow",
+  "apiRunFullAutoSetup",
+  "apiSeedEvaluatorDemo",
+  "apiReconcileNotification",
+  "apiCreateBackup",
+  "apiGenerateDailyReport",
+  "apiGenerateWeeklyReport",
+]);
+
+async function buildRpcCacheKey(methodName, payload, env) {
+  const obj = payload && typeof payload === "object" ? Object.assign({}, payload) : {};
+  delete obj.request_id;
+  const raw = `${methodName}|${JSON.stringify(obj)}`;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+  return `${methodName}:${Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 24)}`;
+}
+
+function getGuardStub(env) {
+  if (!env.GATEWAY_GUARD) return null;
+  return env.GATEWAY_GUARD.get(env.GATEWAY_GUARD.idFromName("global-guard"));
+}
+
+async function rpcCacheGet(key, env) {
+  const stub = getGuardStub(env);
+  if (!stub) return { hit: false, gen: 1 };
+  try {
+    const res = await stub.fetch("https://guard/rpc-cache-get", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key }),
+    });
+    return await res.json();
+  } catch (_e) {
+    return { hit: false, gen: 1 };
+  }
+}
+
+async function rpcCacheSet(key, gen, value, ttlMs, env) {
+  const stub = getGuardStub(env);
+  if (!stub) return;
+  try {
+    await stub.fetch("https://guard/rpc-cache-set", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key, gen, value, ttlMs }),
+    });
+  } catch (_e) {}
+}
+
+async function rpcCacheBump(env) {
+  const stub = getGuardStub(env);
+  if (!stub) return;
+  try {
+    await stub.fetch("https://guard/rpc-cache-bump", { method: "POST" });
+  } catch (_e) {}
+}
+
+async function cachedRpcCall(methodName, payload, env, ctx, ttlMs = 60000) {
+  const key = await buildRpcCacheKey(methodName, payload, env);
+  const cached = await rpcCacheGet(key, env);
+  if (cached && cached.hit && cached.value) {
+    return { rpc: cached.value, cacheStatus: "HIT" };
+  }
+  const rpc = await callAppsScriptRpc(methodName, payload, env);
+  if (rpc && rpc.success) {
+    const storePromise = rpcCacheSet(key, cached ? cached.gen : 1, rpc, ttlMs, env);
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(storePromise);
+    else await storePromise;
+  }
+  return { rpc, cacheStatus: "MISS" };
+}
+
+async function handleBrowserApiRoute(pathname, request, env, ctx) {
   if (pathname === "/api/__preview/users" && request.method === "GET") {
-    const rpc = await callAppsScriptRpc("apiGetSessionDirectory", {}, env);
-    const d = rpc.data || {};
+    const { rpc } = await cachedRpcCall("apiGetSessionDirectory", {}, env, ctx, 90000);
+    const d = (rpc && rpc.data) || {};
     return jsonResponse({
       users: Array.isArray(d.demoUsers) ? d.demoUsers : [],
       activeEmail: (d.user && d.user.email) || d.defaultDemoEmail || "",
@@ -492,8 +635,8 @@ async function handleBrowserApiRoute(pathname, request, env) {
     return jsonResponse({ success: true });
   }
   if (pathname === "/api/__auth/status" && request.method === "GET") {
-    const rpc = await callAppsScriptRpc("apiSupabaseStatus", {}, env);
-    return jsonResponse(rpc.data || { supabase: { configured: false, googleEnabled: false } });
+    const { rpc } = await cachedRpcCall("apiSupabaseStatus", {}, env, ctx, 120000);
+    return jsonResponse((rpc && rpc.data) || { supabase: { configured: false, googleEnabled: false } });
   }
 
   let body = {};
@@ -517,6 +660,7 @@ async function handleBrowserApiRoute(pathname, request, env) {
     if (!rpc.success) {
       return jsonResponse({ success: false, error: rpc.error || "Sign up failed.", unauthorized: isUnauthorizedAuthErr(rpc.error) });
     }
+    await rpcCacheBump(env);
     return jsonResponse({ success: true, ...(rpc.data || {}) });
   }
   if (pathname === "/api/__auth/verify-token" && request.method === "POST") {
@@ -532,7 +676,25 @@ async function handleBrowserApiRoute(pathname, request, env) {
     if (!/^api[A-Za-z0-9_]+$/.test(methodName)) {
       return jsonResponse({ success: false, request_id: "REQ-404", data: {}, message: "", error: "Unsupported API method." }, 404);
     }
+    if (methodName === "apiLogClientActivity") {
+      if (ctx && typeof ctx.waitUntil === "function") {
+        ctx.waitUntil(callAppsScriptRpc(methodName, body, env));
+      } else {
+        await callAppsScriptRpc(methodName, body, env);
+      }
+      return jsonResponse({ success: true, request_id: body.request_id || "LOG-ASYNC", data: { queued: true }, message: "Queued", error: null }, 200);
+    }
+    if (CACHEABLE_READ_RPCS.has(methodName) && !body.bypass_cache) {
+      const { rpc } = await cachedRpcCall(methodName, body, env, ctx, 60000);
+      return jsonResponse(rpc, 200);
+    }
     const rpc = await callAppsScriptRpc(methodName, body, env);
+    const shouldBump =
+      MUTATING_RPCS.has(methodName) ||
+      (methodName === "apiRunAssistantWorkflow" && rpc && rpc.success && rpc.data && rpc.data.refreshView);
+    if (shouldBump && rpc && rpc.success) {
+      await rpcCacheBump(env);
+    }
     return jsonResponse(rpc, 200);
   }
 
@@ -540,7 +702,7 @@ async function handleBrowserApiRoute(pathname, request, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const pathname = url.pathname !== "/" ? url.pathname.replace(/\/+$/, "") : "/";
     const accept = (request.headers.get("Accept") || "").toLowerCase();
@@ -549,7 +711,7 @@ export default {
     const sheetUrl = env.SPREADSHEET_URL || DEFAULT_SPREADSHEET_URL;
 
     if (pathname.startsWith("/api/")) {
-      return handleBrowserApiRoute(pathname, request, env);
+      return handleBrowserApiRoute(pathname, request, env, ctx);
     }
 
     if (request.method === "GET" && (pathname === "/sheet" || pathname === "/spreadsheet")) {

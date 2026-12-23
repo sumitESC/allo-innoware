@@ -15,10 +15,35 @@ window.AdminConsoleView = (function () {
       renderTasks();
       renderUsers();
     });
-    AlloApiClient.invoke("apiGetCurrentUser", {}).then(function (uRes) {
-      AlloApp.hydrateTopBar(uRes.data, { testMode: true, timezone: "Asia/Kolkata" });
-    }).catch(function () {});
+    var cachedCfg = AlloApiClient.readCache ? AlloApiClient.readCache("admin_cfg") : null;
+    if (cachedCfg) applyConfigData(cachedCfg);
+    var cachedHealth = AlloApiClient.readCache ? AlloApiClient.readCache("admin_health") : null;
+    if (cachedHealth) applyHealthData(cachedHealth);
+    var cachedProv = AlloApiClient.readCache ? AlloApiClient.readCache("admin_prov") : null;
+    if (cachedProv) renderProviders(cachedProv);
     refreshAll();
+  }
+
+  function applyConfigData(d) {
+    if (d.user) {
+      AlloApp.hydrateTopBar(d.user, { testMode: d.testMode !== false, timezone: d.timezone || "Asia/Kolkata" });
+    }
+    _state.tasks = d.tasks || [];
+    _state.users = d.users || [];
+    _state.holidays = d.holidays || [];
+    _state.settings = d.settings || {};
+    renderTasks();
+    renderUsers();
+    renderHolidays();
+    renderSettingsForm();
+  }
+
+  function applyHealthData(d) {
+    renderHealth(d.health || {});
+    renderOutbox(d.notifications || []);
+    renderExecutions(d.executions || []);
+    renderEvents(d.events || []);
+    renderBackups(d.backups || []);
   }
 
   function loadDeviceTelemetry() {
@@ -45,14 +70,8 @@ window.AdminConsoleView = (function () {
     AlloApiClient.invoke("apiGetConfiguration", {})
       .then(function (res) {
         var d = res.data || {};
-        _state.tasks = d.tasks || [];
-        _state.users = d.users || [];
-        _state.holidays = d.holidays || [];
-        _state.settings = d.settings || {};
-        renderTasks();
-        renderUsers();
-        renderHolidays();
-        renderSettingsForm();
+        if (AlloApiClient.writeCache) AlloApiClient.writeCache("admin_cfg", d);
+        applyConfigData(d);
       })
       .catch(function (err) {
         var msg = String(err.message || err || "");
@@ -66,17 +85,16 @@ window.AdminConsoleView = (function () {
     AlloApiClient.invoke("apiGetSystemHealth", { includeLiveAIProbes: false })
       .then(function (res) {
         var d = res.data || {};
-        renderHealth(d.health || {});
-        renderOutbox(d.notifications || []);
-        renderExecutions(d.executions || []);
-        renderEvents(d.events || []);
-        renderBackups(d.backups || []);
+        if (AlloApiClient.writeCache) AlloApiClient.writeCache("admin_health", d);
+        applyHealthData(d);
       })
       .catch(function () {});
 
     AlloApiClient.invoke("apiGetAIProviderStatus", {})
       .then(function (res) {
-        renderProviders(res.data || {});
+        var d = res.data || {};
+        if (AlloApiClient.writeCache) AlloApiClient.writeCache("admin_prov", d);
+        renderProviders(d);
       })
       .catch(function () {});
 

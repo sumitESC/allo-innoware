@@ -2,31 +2,39 @@ window.AIAssistantView = (function () {
   var _reports = [];
 
   function init() {
-    AlloApiClient.invoke("apiGetCurrentUser", {}).then(function (uRes) {
-      AlloApp.hydrateTopBar(uRes.data, { testMode: true, timezone: "Asia/Kolkata" });
-    }).catch(function () {});
+    var cached = AlloApiClient.readCache ? AlloApiClient.readCache("ai_prov") : null;
+    if (cached) applyProviderStatus(cached);
     loadRecentReports();
+  }
+
+  function applyProviderStatus(d) {
+    if (d.user) {
+      AlloApp.hydrateTopBar(d.user, { testMode: d.testMode !== false, timezone: d.timezone || "Asia/Kolkata" });
+    }
+    _reports = d.recentReports || [];
+    var list = document.getElementById("recentAIReportsList");
+    if (!list) return;
+    if (_reports.length === 0) {
+      list.innerHTML = '<div class="field-hint">No reports saved yet.</div>';
+      return;
+    }
+    list.innerHTML = _reports.slice(0, 6).map(function (r, idx) {
+      return (
+        '<button type="button" class="quick-prompt-btn" onclick="AIAssistantView.viewSavedReport(' + idx + ')">' +
+        '<div><div style="font-weight:600;font-size:12px;">' + AlloUiState.escapeHtml(r.Report_Type.replace("_", " ")) + "</div>" +
+        '<div class="mono" style="font-size:11px;color:var(--text-secondary);">' + AlloUiState.escapeHtml(AlloUiState.formatShortDate(r.Generated_At)) + "</div></div>" +
+        '<span class="badge">' + AlloUiState.escapeHtml(r.Provider) + "</span>" +
+        "</button>"
+      );
+    }).join("");
   }
 
   function loadRecentReports() {
     AlloApiClient.invoke("apiGetAIProviderStatus", {})
       .then(function (res) {
-        _reports = (res.data && res.data.recentReports) || [];
-        var list = document.getElementById("recentAIReportsList");
-        if (!list) return;
-        if (_reports.length === 0) {
-          list.innerHTML = '<div class="field-hint">No reports saved yet.</div>';
-          return;
-        }
-        list.innerHTML = _reports.slice(0, 6).map(function (r, idx) {
-          return (
-            '<button type="button" class="quick-prompt-btn" onclick="AIAssistantView.viewSavedReport(' + idx + ')">' +
-            '<div><div style="font-weight:600;font-size:12px;">' + AlloUiState.escapeHtml(r.Report_Type.replace("_", " ")) + "</div>" +
-            '<div class="mono" style="font-size:11px;color:var(--text-secondary);">' + AlloUiState.escapeHtml(AlloUiState.formatShortDate(r.Generated_At)) + "</div></div>" +
-            '<span class="badge">' + AlloUiState.escapeHtml(r.Provider) + "</span>" +
-            "</button>"
-          );
-        }).join("");
+        var d = res.data || {};
+        if (AlloApiClient.writeCache) AlloApiClient.writeCache("ai_prov", d);
+        applyProviderStatus(d);
       })
       .catch(function () {});
   }

@@ -13,6 +13,10 @@ window.EmployeeWorkbench = (function () {
       renderTaskList();
       renderHistory();
     });
+    var cached = AlloApiClient.readCache ? AlloApiClient.readCache("emp_tasks") : null;
+    if (cached) {
+      applyTasksData(cached);
+    }
     loadTasks();
   }
 
@@ -29,25 +33,30 @@ window.EmployeeWorkbench = (function () {
     }
   }
 
+  function applyTasksData(d) {
+    AlloApp.hydrateTopBar(d.user, { testMode: d.testMode, timezone: d.timezone });
+    _state.openTasks = d.openTasks || [];
+    _state.history = d.history || [];
+    if (!_state.selectedCycleId && _state.openTasks.length > 0) {
+      _state.selectedCycleId = _state.openTasks[0].Cycle_ID;
+    }
+    var alerts = _state.openTasks
+      .filter(function (t) { return t.Operational_State === "OVERDUE" || (t.Exception_Status && t.Exception_Status !== "NONE"); })
+      .map(function (t) { return { title: t.Task_Name, subtitle: t.Cycle_ID, status: t.Operational_State }; });
+    AlloApp.setAlerts(alerts);
+
+    renderCounts(d.counts || {});
+    renderTaskList();
+    renderSubmissionPanel();
+    renderHistory();
+  }
+
   function loadTasks() {
     AlloApiClient.invoke("apiGetMyTasks", {})
       .then(function (res) {
         var d = res.data || {};
-        AlloApp.hydrateTopBar(d.user, { testMode: d.testMode, timezone: d.timezone });
-        _state.openTasks = d.openTasks || [];
-        _state.history = d.history || [];
-        if (!_state.selectedCycleId && _state.openTasks.length > 0) {
-          _state.selectedCycleId = _state.openTasks[0].Cycle_ID;
-        }
-        var alerts = _state.openTasks
-          .filter(function (t) { return t.Operational_State === "OVERDUE" || (t.Exception_Status && t.Exception_Status !== "NONE"); })
-          .map(function (t) { return { title: t.Task_Name, subtitle: t.Cycle_ID, status: t.Operational_State }; });
-        AlloApp.setAlerts(alerts);
-
-        renderCounts(d.counts || {});
-        renderTaskList();
-        renderSubmissionPanel();
-        renderHistory();
+        if (AlloApiClient.writeCache) AlloApiClient.writeCache("emp_tasks", d);
+        applyTasksData(d);
       })
       .catch(function (err) {
         AlloUiState.showNotice("Unable to load tasks: " + err.message, "error");
@@ -285,6 +294,7 @@ window.EmployeeWorkbench = (function () {
 
   return {
     init: init,
+    reload: loadTasks,
     switchPanelTab: switchPanelTab,
     onExceptionTypeChange: onExceptionTypeChange,
     handleSubmit: handleSubmit,

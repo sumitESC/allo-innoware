@@ -1,6 +1,11 @@
 var ManagerApi = (function () {
   function getDashboard(reqObj, actor) {
-    return ManagerService.getManagerDashboard(actor, reqObj.filters || {});
+    var base = ManagerService.getManagerDashboard(actor, reqObj.filters || {});
+    base.user = actor;
+    base.testMode = ConfigService.isTestMode();
+    base.timezone = TimeUtils.getTimezone();
+    base.analytics = AnalyticsService.computeOperationsAnalytics(actor, {});
+    return base;
   }
 
   function getPendingReviews(_reqObj, actor) {

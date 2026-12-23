@@ -14,6 +14,9 @@ var AIController = (function () {
   function getAIProviderStatus(_reqObj, actor) {
     AccessControl.requirePermission(actor, "VIEW_TEAM_DASHBOARD");
     return {
+      user: actor,
+      testMode: ConfigService.isTestMode(),
+      timezone: TimeUtils.getTimezone(),
       aiEnabled: ConfigService.getBool("AI_ENABLED", true),
       routingMode: ConfigService.getSetting("AI_ROUTING_MODE", "TASK_BASED"),
       groqEnabled: ConfigService.getBool("GROQ_ENABLED", true),

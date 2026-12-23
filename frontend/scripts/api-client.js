@@ -4,6 +4,70 @@ window.AlloApiClient = (function () {
   var DEMO_EMAIL_KEY = "allo_demo_session_email";
   var SIGNED_OUT_KEY = "allo_explicit_signed_out";
 
+  var CACHE_PREFIX = "allo_swr_v1_";
+  var MUTATION_METHODS = {
+    apiSubmitCompletion: true,
+    apiAcknowledgeIssue: true,
+    apiSaveTaskRule: true,
+    apiSaveUser: true,
+    apiSaveHoliday: true,
+    apiDeactivateUser: true,
+    apiReassignEmployeeTasks: true,
+    apiRequestException: true,
+    apiDecideException: true,
+    apiUploadEvidence: true,
+    apiUpdateConfiguration: true,
+    apiRunSchedulerNow: true,
+    apiRunFullAutoSetup: true,
+    apiSeedEvaluatorDemo: true,
+    apiReconcileNotification: true,
+    apiCreateBackup: true,
+    apiGenerateDailyReport: true,
+    apiGenerateWeeklyReport: true
+  };
+
+  function getCacheIdentity() {
+    var tok = getSupabaseToken();
+    if (tok) return "SB_" + tok.slice(-16);
+    var dm = getDemoEmail();
+    return dm ? ("DM_" + dm) : "DEFAULT";
+  }
+
+  function readCache(key) {
+    try {
+      if (window.sessionStorage.getItem(SIGNED_OUT_KEY) === "1") return null;
+      var raw = window.sessionStorage.getItem(CACHE_PREFIX + getCacheIdentity() + "_" + key);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.ts || (Date.now() - parsed.ts > 120000)) return null;
+      return parsed.data || null;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  function writeCache(key, data) {
+    try {
+      window.sessionStorage.setItem(
+        CACHE_PREFIX + getCacheIdentity() + "_" + key,
+        JSON.stringify({ ts: Date.now(), data: data })
+      );
+    } catch (_e) {}
+  }
+
+  function clearReadCache() {
+    try {
+      var toRemove = [];
+      for (var i = 0; i < window.sessionStorage.length; i++) {
+        var k = window.sessionStorage.key(i);
+        if (k && k.indexOf(CACHE_PREFIX) === 0) toRemove.push(k);
+      }
+      for (var j = 0; j < toRemove.length; j++) {
+        window.sessionStorage.removeItem(toRemove[j]);
+      }
+    } catch (_e) {}
+  }
+
   function generateRequestId(prefix) {
     var rnd = Math.random().toString(36).slice(2, 8).toUpperCase();
     return (prefix || "REQ") + "-" + Date.now().toString(36).toUpperCase() + "-" + rnd;
@@ -134,6 +198,9 @@ window.AlloApiClient = (function () {
               if (!checked.success) {
                 reject(new Error(checked.error || "Operation failed."));
               } else {
+                if (MUTATION_METHODS[methodName] || (methodName === "apiRunAssistantWorkflow" && checked.data && checked.data.refreshView)) {
+                  clearReadCache();
+                }
                 resolve(checked);
               }
             } catch (e) {
@@ -160,6 +227,9 @@ window.AlloApiClient = (function () {
           if (!checked.success) {
             throw new Error(checked.error || "Operation failed.");
           }
+          if (MUTATION_METHODS[methodName] || (methodName === "apiRunAssistantWorkflow" && checked.data && checked.data.refreshView)) {
+            clearReadCache();
+          }
           return checked;
         })
         .catch(function (err) {
@@ -175,6 +245,9 @@ window.AlloApiClient = (function () {
   return {
     generateRequestId: generateRequestId,
     invoke: invoke,
+    readCache: readCache,
+    writeCache: writeCache,
+    clearReadCache: clearReadCache,
     hasGasRuntime: hasGasRuntime,
     isHttpPreviewRuntime: isHttpPreviewRuntime,
     getSupabaseToken: getSupabaseToken,

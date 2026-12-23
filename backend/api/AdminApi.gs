@@ -16,6 +16,9 @@ var AdminApi = (function () {
   function getConfiguration(_reqObj, actor) {
     AccessControl.requirePermission(actor, "MANAGE_CONFIG");
     return {
+      user: actor,
+      testMode: ConfigService.isTestMode(),
+      timezone: TimeUtils.getTimezone(),
       settings: ConfigService.getAllSettings(),
       tasks: TaskRepository.listAll(),
       taskVersions: SpreadsheetRepository.readAllObjects("Task_Master_Versions").slice(-30).reverse(),
