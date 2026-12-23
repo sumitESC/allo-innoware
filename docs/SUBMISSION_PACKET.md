@@ -14,8 +14,7 @@
 ## 2. Live Deployed Endpoints & Identifiers
 - **Google Apps Script Web App**: https://script.google.com/macros/s/AKfycbwbN7Dvx6Jmi_nDObwwEe5fqMqPKEvgC3-4T4b0VtkX0KSYDC7lZtjQ5nwzrZ5_6S7p/exec
 - **Cloudflare Portal & AI Gateway (Desktop + iPhone Safari Native UI)**: `https://allo-ai-gateway.kingsumit96165550356.workers.dev` (Serves `/`, `/dashboard`, `/employee`, `/ai-assistant`, `/admin`, `/guide` via Workers Static Assets + HMAC-signed Apps Script `doPost` RPC bridge alongside Groq + Gemini + Durable Object replay protection)
-- **Primary Google Spreadsheet (`SPREADSHEET_ID`)**: https://docs.google.com/spreadsheets/d/1Ix0aOdQ5TAA0bOLY2Y30Nz3Qj7X2j92XSYwBNAg7DjU/edit (`1Ix0aOdQ5TAA0bOLY2Y30Nz3Qj7X2j92XSYwBNAg7DjU`)
-- **Development Scratch Spreadsheet (`DEV_SPREADSHEET_ID`)**: `1IHpaRuEEmnV6YHsPU607n_OTh4PEBu5MY79VBYpslr8`
+- **Live Populated Google Spreadsheet (`Allo Ops — Dev`, active workbook)**: https://docs.google.com/spreadsheets/d/1IHpaRuEEmnV6YHsPU607n_OTh4PEBu5MY79VBYpslr8/edit (`1IHpaRuEEmnV6YHsPU607n_OTh4PEBu5MY79VBYpslr8`)
 - **Target Apps Script Project ID**: `1L5vIVqeauEYuKVz2oQkgEHFWkt6pHu2Fr5uhCj5zTQYX1vi9Hga9Umgc`
 - **Google Stitch Project**: `projects/8617761028438691768` (Design system `assets/ed16539a9f4a47f589b94c3a4facb61e`)
 - **Supabase Project**: `https://zebykgtnsqaomeworagc.supabase.co` (HS256 JWT verified against `SUPABASE_JWT_SECRET`)

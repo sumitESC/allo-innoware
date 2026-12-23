@@ -6,7 +6,7 @@ import { formatSuccessEnvelope, formatErrorEnvelope } from "./usage.js";
 const DEFAULT_WEB_APP_URL =
   "https://script.google.com/macros/s/AKfycbwbN7Dvx6Jmi_nDObwwEe5fqMqPKEvgC3-4T4b0VtkX0KSYDC7lZtjQ5nwzrZ5_6S7p/exec";
 const DEFAULT_SPREADSHEET_URL =
-  "https://docs.google.com/spreadsheets/d/1Ix0aOdQ5TAA0bOLY2Y30Nz3Qj7X2j92XSYwBNAg7DjU/edit";
+  "https://docs.google.com/spreadsheets/d/1IHpaRuEEmnV6YHsPU607n_OTh4PEBu5MY79VBYpslr8/edit";
 
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), {
